@@ -404,3 +404,102 @@ def test_latched_stop_does_not_make_original_measurement_fresh(tmp_path):
     view = snapshot(root, now=30)
     assert view["resources_fresh"] is False
     assert view["failure"]["sample_age_seconds"] == 20
+
+
+def test_wait_timeout_is_explained_from_native_answer_before_wrapper_finishes(tmp_path):
+    root = fixture(
+        tmp_path,
+        [
+            {
+                "sequence": 1,
+                "event": "batch",
+                "phase": "before",
+                "monotonic": 10,
+                "total_photos": 5,
+            },
+            {"sequence": 2, "event": "host", "phase": "closed", "monotonic": 20},
+        ],
+    )
+    p = root / "probe050-answer.json"
+    p.write_text(json.dumps({"status": "STOPPED", "reason": "WAIT_TIMEOUT", "summary": None}))
+    p.chmod(0o600)
+    view = snapshot(root, now=21)
+    assert view["state"] == "STOPPED"
+    assert view["failure"]["reason"] == "WAIT_TIMEOUT"
+    assert "истекло время ожидания" in render(view)
+
+
+def test_deferred_region_limit_is_not_a_batch_failure(tmp_path):
+    events = [
+        {"sequence": 1, "event": "batch", "phase": "before", "monotonic": 10, "total_photos": 5},
+        {
+            "sequence": 2,
+            "event": "photo",
+            "phase": "error",
+            "monotonic": 11,
+            "error_type": "PhotoProcessingError",
+            "error_code": "REGION_COUNT_LIMIT",
+        },
+    ]
+    view = snapshot(fixture(tmp_path, events), now=12)
+    assert view["state"] == "RUNNING" and view["failure"] is None
+
+
+def test_current_stage_photo_counts_do_not_mix_localizer_and_encoders(tmp_path):
+    events = [
+        {"sequence": 1, "event": "batch", "phase": "before", "monotonic": 10, "total_photos": 5},
+        {
+            "sequence": 2,
+            "event": "stage",
+            "phase": "before",
+            "monotonic": 11,
+            "stage_key": "localization",
+            "model_key": "",
+        },
+        {
+            "sequence": 3,
+            "event": "photo",
+            "phase": "after",
+            "monotonic": 12,
+            "stage_key": "localization",
+            "model_key": "",
+            "photo_ref": "a",
+        },
+        {
+            "sequence": 4,
+            "event": "stage",
+            "phase": "before",
+            "monotonic": 13,
+            "stage_key": "embedding",
+            "model_key": "openclip_b32",
+        },
+        {
+            "sequence": 5,
+            "event": "photo",
+            "phase": "before",
+            "monotonic": 14,
+            "stage_key": "embedding",
+            "model_key": "openclip_b32",
+            "photo_ref": "a",
+        },
+        {
+            "sequence": 6,
+            "event": "photo",
+            "phase": "after",
+            "monotonic": 15,
+            "stage_key": "embedding",
+            "model_key": "openclip_b32",
+            "photo_ref": "a",
+        },
+        {
+            "sequence": 7,
+            "event": "photo",
+            "phase": "before",
+            "monotonic": 16,
+            "stage_key": "embedding",
+            "model_key": "openclip_b32",
+            "photo_ref": "b",
+        },
+    ]
+    view = snapshot(fixture(tmp_path, events), now=17)
+    assert view["stage_photos_started"] == 2 and view["stage_photos_finished"] == 1

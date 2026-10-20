@@ -45,6 +45,7 @@ class LoadDiagnostics:
         self.fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
         self._lock, self._calls = RLock(), Counter()
         self.incomplete = False
+        self._periodic_enabled = True
 
     def emit(self, step, phase, call, *, sam_input=None):
         with self._lock:
@@ -57,6 +58,7 @@ class LoadDiagnostics:
                 ):
                     raise ValueError("invalid event")
                 okay = True
+                failure = None
                 sampling_started = time.monotonic()
                 try:
                     source = self.sample()
@@ -78,8 +80,11 @@ class LoadDiagnostics:
                             )
                         metrics["processes"] = processes
                     okay = source.get("measurement_ok", True) is True
+                    if not okay:
+                        failure = safe_measurement_failure(source.get("measurement_failure"))
                 except Exception:  # noqa: BLE001 -- diagnostic errors never replace model results.
                     metrics, okay = {}, False
+                    failure = {"operation": "sample", "kind": "SAMPLE_EXCEPTION"}
                 self.incomplete |= not okay
                 payload = (
                     json.dumps(
@@ -92,6 +97,7 @@ class LoadDiagnostics:
                             "sample_seconds": time.monotonic() - sampling_started,
                             "measurement_ok": okay,
                             "metrics": metrics,
+                            **({"measurement_failure": failure} if failure is not None else {}),
                             **({"sam_input": sam_input} if sam_input is not None else {}),
                         },
                         allow_nan=False,
@@ -141,7 +147,7 @@ class LoadDiagnostics:
 
         def sample():
             while not stopped.wait(interval_seconds):
-                if not self.emit("resources", "sample", 0):
+                if not self._periodic_sample():
                     return
 
         thread = Thread(target=sample, daemon=True, name="resource-log")
@@ -152,6 +158,27 @@ class LoadDiagnostics:
             stopped.set()
             thread.join(timeout=5)
             self.incomplete |= thread.is_alive()
+
+    def _periodic_sample(self):
+        with self._lock:
+            return not self._periodic_enabled or self.emit("resources", "sample", 0)
+
+    def wrap_activity(self, step, function):
+        measured = self.wrap(step, function)
+
+        @wraps(function)
+        def run(*args, **kwargs):
+            with self._lock:
+                self._periodic_enabled = True
+            try:
+                return measured(*args, **kwargs)
+            finally:
+                # Drain any in-flight OS sample before the caller can publish a
+                # result and terminate this process group (including sampling ps).
+                with self._lock:
+                    self._periodic_enabled = False
+
+        return run
 
     def wrap(self, step, function):
         @wraps(function)
@@ -234,8 +261,32 @@ def cpu_seconds(value):
     return total
 
 
+def safe_measurement_failure(value):
+    if (
+        not isinstance(value, dict)
+        or value.get("operation")
+        not in {"process_list", "pressure", "vm_stat", "swap_usage", "sample"}
+        or value.get("kind")
+        not in {
+            "COMMAND_FAILED",
+            "COMMAND_TIMEOUT",
+            "OS_ERROR",
+            "PARSE_ERROR",
+            "PROCESS_MISSING",
+            "SAMPLE_EXCEPTION",
+        }
+    ):
+        return {"operation": "sample", "kind": "SAMPLE_EXCEPTION"}
+    result = {k: value[k] for k in ("operation", "kind")}
+    if type(value.get("returncode")) is int and -32768 <= value["returncode"] <= 32767:
+        result["returncode"] = value["returncode"]
+    return result
+
+
 def mac_process_sample(controller_pid, worker_pid=None, *, command=subprocess.run):
     result = {"measurement_ok": True}
+    operation = "process_list"
+    failure_kind = "PARSE_ERROR"
 
     def output(argv):
         return command(argv, capture_output=True, text=True, timeout=1, check=True).stdout
@@ -260,11 +311,14 @@ def mac_process_sample(controller_pid, worker_pid=None, *, command=subprocess.ru
                     }
                 )
         if not any(p["pid"] == controller_pid for p in processes):
+            failure_kind = "PROCESS_MISSING"
             raise ValueError("missing process")
         result["processes"] = processes
+        operation = "pressure"
         result["pressure"] = int(
             output(["/usr/sbin/sysctl", "-n", "kern.memorystatus_vm_pressure_level"]).strip()
         )
+        operation = "vm_stat"
         vm = output(["/usr/bin/vm_stat"])
         page_size = int(re.search(r"page size of (\d+) bytes", vm)[1])
         result["page_size_bytes"] = page_size
@@ -274,13 +328,28 @@ def mac_process_sample(controller_pid, worker_pid=None, *, command=subprocess.ru
             ("Pageouts", "pageouts", 1),
         ]:
             result[key] = int(re.search(re.escape(label) + r":\s*(\d+)", vm)[1]) * factor
+        operation = "swap_usage"
         swap = output(["/usr/sbin/sysctl", "-n", "vm.swapusage"])
         match = re.search(r"used\s*=\s*([\d.]+)([KMG])", swap)
         result["swap_used_bytes"] = int(
             float(match[1]) * {"K": 1024, "M": 1024**2, "G": 1024**3}[match[2]]
         )
-    except Exception:  # noqa: BLE001 -- missing metrics are UNKNOWN, never fabricated zero.
+    except Exception as error:  # noqa: BLE001 -- missing metrics remain UNKNOWN; no private stderr.
         result["measurement_ok"] = False
+        kind = failure_kind
+        if isinstance(error, subprocess.CalledProcessError):
+            kind = "COMMAND_FAILED"
+        elif isinstance(error, subprocess.TimeoutExpired):
+            kind = "COMMAND_TIMEOUT"
+        elif isinstance(error, OSError):
+            kind = "OS_ERROR"
+        result["measurement_failure"] = safe_measurement_failure(
+            {
+                "operation": operation,
+                "kind": kind,
+                "returncode": getattr(error, "returncode", None),
+            }
+        )
     return result
 
 
@@ -311,11 +380,12 @@ def instrument_localizer(
             function = original
             if cls is binding and method == "__call__" and after_photo is not None:
                 function = after_success(original, recorder.wrap("mps.empty_cache", after_photo))
-            measured = (
-                recorder.wrap_sam(function, before_sam=before_sam)
-                if cls is sam and method == "predict_batch"
-                else recorder.wrap(step, function)
-            )
+            if cls is sam and method == "predict_batch":
+                measured = recorder.wrap_sam(function, before_sam=before_sam)
+            elif cls is binding and method == "__call__":
+                measured = recorder.wrap_activity(step, function)
+            else:
+                measured = recorder.wrap(step, function)
             setattr(cls, method, measured)
         yield
     finally:

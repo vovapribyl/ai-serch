@@ -1,0 +1,404 @@
+// DRAFT: проекция логической модели для dbdiagram.io, не миграция БД.
+// Типы ID, Digest, Snapshot и прочие обозначают логические значения.
+// not null обозначает безусловно непустое значение; условия и UNKNOWN даны в note.
+// Отсутствие not null у UNKNOWN не согласует необязательность в физической БД.
+// Ограничения нескольких строк, полнота14 рейтингов и владение файлами — в Markdown.
+
+Project PhotoCheckLogical {
+  Note: 'Локальный стенд: логическая модель v0.3. Ссылочные коллекции развёрнуты для явных связей. SQL-типы, миграции и способ хранения не выбраны.'
+}
+
+Enum CheckKind {
+  INITIAL
+  MASK_RECALCULATION
+}
+
+Enum SourceStatus {
+  READY
+  DEFERRED
+  NO_NAILS
+}
+
+Enum CombinationKey {
+  openclip
+  dinov2
+  siglip2
+  openclip_dinov2
+  openclip_siglip2
+  dinov2_siglip2
+  openclip_dinov2_siglip2
+}
+
+Enum FormulaKey {
+  all_query_regions
+  assigned_pairs
+}
+
+Enum RegionMatchState {
+  MATCHED
+  UNMATCHED
+  EXCLUDED
+}
+
+Table Asset {
+  asset_id ID [pk]
+  kind Text [not null]
+  content_ref ContentRef [note: 'Условно: фактическая ссылка на сохранённое содержимое, не HTTP URL.']
+  digest Digest [note: 'Условно: для доступного содержимого.']
+  media_type Text [note: 'Условно: по фактически сохранённым данным.']
+  size_bytes Integer [note: 'Условно; неотрицательный размер.']
+  availability Text [not null]
+  origin_ref OriginRef [not null, note: 'Логическая связь с представлением, областью или заданием; не полиморфный SQL FK.']
+  Note: 'Оригинал, thumbnail, маска, кроп, вектор или диагностика. references показаны CheckAsset и прямыми ссылками представлений/областей; обязательность коллекции по-прежнему не уточнена. Общий файл сохраняется, пока нужен любому варианту. Файлы корпуса через историю не удаляются.'
+}
+
+Table ProcessingSnapshot {
+  processing_snapshot_id ID [pk]
+  fingerprint Digest [not null]
+  models ModelSnapshotSet [not null, note: 'Фактические идентичности и условия всех трёх моделей.']
+  decode_profile Snapshot [not null]
+  localization_profile Snapshot [not null]
+  crop_profile Snapshot [not null]
+  matching_revision Revision [not null]
+  formula_revisions RevisionSet [not null]
+  tie_break Snapshot [not null]
+  Note: 'Неизменные условия вычисления. Выбор комбинации для просмотра не меняет этот снимок.'
+}
+
+Table CorpusSnapshot {
+  corpus_version ID [pk]
+  index_digest Digest [not null]
+  representation_profile Snapshot [not null]
+  model_profiles Snapshot [not null]
+  parts RefDigestList [not null]
+  Note: 'Закреплённый корпус только для чтения. В текущем источнике674 записи:542 READY,106 DEFERRED,26 NO_NAILS;22 части индекса.'
+}
+
+Table CatalogEntry {
+  corpus_version ID [not null]
+  candidate_id ID [not null]
+  source_row Integer [not null, note: 'Положительный номер строки конкретного XLSX, не ID товара.']
+  source_status SourceStatus [not null]
+  source_reason Text [note: 'Обязательно для неготовой записи.']
+  indexes {
+    (corpus_version, candidate_id) [pk]
+    (corpus_version, source_row) [unique]
+  }
+  Note: 'Реестр всех исходов, включая не вошедшие в поиск фото. Локальное исключение масок не меняет source_status.'
+}
+
+Table CatalogPhoto {
+  corpus_version ID [not null]
+  catalog_photo_id ID [not null]
+  candidate_id ID [not null]
+  input_digest Digest [note: 'Обязательно для доступного представления.']
+  original_asset_ref ID [note: 'Обязательно для доступного представления.']
+  representation_id ID [note: 'Обязательно для доступного представления.']
+  indexes {
+    (corpus_version, catalog_photo_id) [pk]
+  }
+  Note: 'В текущем корпусе используется одно основное фото записи. regions представлены связью с CatalogRegion; обязательность самой коллекции не уточнена. Схема не вводит загрузку дополнительных фото.'
+}
+
+Table CatalogRegion {
+  corpus_version ID [not null]
+  catalog_photo_id ID [not null]
+  ordinal Integer [not null, note: 'Исходный номер области >0, устойчив при выключении.']
+  mask_asset_ref ID [note: 'Условно; обязательно для полного доступного представления.']
+  crop_asset_ref ID [note: 'Условно; обязательно для полного доступного представления.']
+  geometry Geometry [note: 'Условно: фактические размеры и привязка маски/кропа; не изменение контура.']
+  indexes {
+    (corpus_version, catalog_photo_id, ordinal) [pk]
+  }
+  Note: 'Регион каталожного фото — специализация Region. Геометрия декодирования определяется закреплённым профилем корпуса.'
+}
+
+Table CatalogRegionVector {
+  corpus_version ID [not null]
+  catalog_photo_id ID [not null]
+  ordinal Integer [not null]
+  model_key ModelKey [not null]
+  model_revision Revision [not null]
+  dimension Integer [note: 'Условно: у сохранённого вектора >0 и соответствует профилю модели.']
+  vector_ref ID [note: 'Условно: ссылка на фактически сохранённые векторные данные.']
+  vector_digest Digest [note: 'Условно: у сохранённого вектора.']
+  indexes {
+    (corpus_version, catalog_photo_id, ordinal, model_key, model_revision) [pk]
+  }
+  Note: 'RegionVector каталога. В полном READY-представлении по одному вектору каждой из трёх моделей, без пересчёта при запуске стенда.'
+}
+
+Table QueryRepresentation {
+  query_representation_id ID [pk]
+  input_digest Digest [note: 'Условно: по мере сохранения; необходимо для успешной проверки.']
+  original_asset_ref ID [note: 'Условно: по мере сохранения; необходимо для успешной проверки и просмотра.']
+  processing_snapshot_id ID [not null]
+  decoded_image_size ImageSize [note: 'Условно: геометрия декодированного фото.']
+  coordinate_space CoordinateSpace [note: 'Условно: система координат для наложения масок.']
+  completeness Text [not null]
+  Note: 'Общее представление запроса для исходной проверки и вариантов. Обязательная коллекция regions представлена дочерними QueryRegion; отсутствие строк означает пустой набор, а не разрешение потерять данные полного представления.'
+}
+
+Table QueryRegion {
+  query_representation_id ID [not null]
+  ordinal Integer [not null, note: 'Исходный номер области >0. Не перенумеровывается после выбора.']
+  mask_asset_ref ID [note: 'Условно: у полного представления доступен.']
+  crop_asset_ref ID [note: 'Условно: у полного представления доступен.']
+  geometry Geometry [note: 'Условно: фактические размеры и координаты.']
+  indexes {
+    (query_representation_id, ordinal) [pk]
+  }
+  Note: 'Регион запроса — специализация Region. Выключение области не удаляет её маску, кроп или векторы.'
+}
+
+Table QueryRegionVector {
+  query_representation_id ID [not null]
+  ordinal Integer [not null]
+  model_key ModelKey [not null]
+  model_revision Revision [not null]
+  dimension Integer [note: 'Условно: у сохранённого вектора >0 и соответствует профилю.']
+  vector_ref ID [note: 'Условно: ссылка на фактически сохранённые векторные данные.']
+  vector_digest Digest [note: 'Условно: у сохранённого вектора.']
+  indexes {
+    (query_representation_id, ordinal, model_key, model_revision) [pk]
+  }
+  Note: 'RegionVector запроса. Полная успешная обработка сохраняет все три вектора каждой исходной области, в том числе для последующего выключения/включения без ML.'
+}
+
+Table CheckGroup {
+  group_id ID [pk]
+  root_photo_check_id ID [not null, note: 'Стабильная идентичность исходной проверки, которая может быть удалена. Это намеренно не FK на живой PhotoCheck.']
+  Note: 'Логическая группа истории. Не предписывает отдельную физическую таблицу. Минимальная связь не должна восстанавливать удалённые пользовательские данные.'
+}
+
+Table PhotoCheck {
+  id ID [pk]
+  group_id ID [not null]
+  kind CheckKind [not null]
+  parent_photo_check_id ID [note: 'Условно: у варианта предшественник; у INITIAL null. Без FK на живую запись: предшественник может быть удалён.']
+  corpus_version ID [not null]
+  query_representation_id ID [not null]
+  processing_snapshot_id ID [not null]
+  created_at Instant [not null]
+  started_at Instant [note: 'Условно: после фактического начала.']
+  finished_at Instant [note: 'Условно: при конечном исходе.']
+  state Text [not null, note: 'Перечисление из раздела5 модели.']
+  stage Text [not null, note: 'Последняя фактическая стадия, не вычисленный процент.']
+  outcome Text [note: 'Условно: конечный исход, до него null.']
+  cleanup_status Text [not null]
+  history_status Text [not null]
+  duration_ms Integer [note: 'Условно: измеренное время от принятия этой проверки до завершения, >=0.']
+  error DiagnosticError [note: 'Условно: безопасная ошибка обработки.']
+  view_combinations CombinationSet [note: 'По доступности:1–2 комбинации для просмотра, не настройки нового расчёта.']
+  Note: 'Один принятый запуск. Вариант сохраняет тот же корпус, представление и условия группы. Эти межстрочные равенства и отсутствие циклов проверяются отдельно. Данные других вариантов не удаляются каскадно.'
+}
+
+Table ControlTarget {
+  photo_check_id ID [pk]
+  expected_source_row_input Text [note: 'Атрибут обязателен логически, но значение допускает null и ошибочный ввод вроде abc.']
+  source_row Integer [note: 'Обязательность не уточнена. Корректный положительный номер либо null.']
+  corpus_version ID [not null, note: 'Контекст из PhotoCheck, не дополнительный выбор пользователя.']
+  resolved_candidate_id ID [note: 'Условно: идентичность разрешённой записи. Вместе с corpus_version представляет catalog_entry_ref. Включает известные DEFERRED/NO_NAILS.']
+  source_status SourceStatus [note: 'Условно: исход корпуса для разрешённой записи.']
+  control_status Text [note: 'Обязательность не уточнена; значения и условия из раздела4.7.']
+  message Text [note: 'Обязательность не уточнена; пояснение причины отсутствия позиции.']
+  Note: 'Логический control обязателен у проверки даже без введённой строки. SOURCE READY и EXCLUDED_FROM_CHECK не смешиваются. Положительная позиция хранится в конкретном рейтинге.'
+}
+
+Table MaskSelection {
+  photo_check_id ID [pk]
+  Note: 'У INITIAL строки нет до валидного результата локализации; затем выбор фиксируется однократно. NO_NAILS создаёт строку без QueryRegionSelection. У принятого пересчёта есть хотя бы одна QueryRegionSelection. Обязательные коллекции выбора и overrides представлены дочерними строками, не nullable-значениями.'
+}
+
+Table QueryRegionSelection {
+  photo_check_id ID [not null]
+  query_representation_id ID [not null, note: 'То же представление, что у PhotoCheck; равенство — инвариант.']
+  region_ordinal Integer [not null]
+  indexes {
+    (photo_check_id, region_ordinal) [pk]
+  }
+  Note: 'Одна включённая область запроса. Набор этих строк представляет query_enabled_region_ordinals; строка ссылается на конкретную исходную область, не на позицию кропа в UI.'
+}
+
+Table CandidateOverride {
+  photo_check_id ID [not null]
+  corpus_version ID [not null, note: 'Тот же корпус, что у PhotoCheck; равенство проверяется отдельно.']
+  catalog_photo_id ID [not null]
+  indexes {
+    (photo_check_id, catalog_photo_id) [pk]
+  }
+  Note: 'Локальный выбор фото. enabled_region_ordinals представлены CandidateRegionSelection; прежняя неуточнённая обязательность не изменяется. Строка override без выбранных областей — исключение фото; отсутствие самого override — все исходные области.'
+}
+
+Table CandidateRegionSelection {
+  photo_check_id ID [not null]
+  corpus_version ID [not null, note: 'Тот же корпус, что у override и PhotoCheck.']
+  catalog_photo_id ID [not null]
+  region_ordinal Integer [not null]
+  indexes {
+    (photo_check_id, catalog_photo_id, region_ordinal) [pk]
+  }
+  Note: 'Одна включённая область в существующем override фото кандидата. Отсутствие этих строк при существующем override означает явно пустой выбор, а не все области.'
+}
+
+Table CombinationResult {
+  photo_check_id ID [not null]
+  combination CombinationKey [not null]
+  completeness Text [not null]
+  indexes {
+    (photo_check_id, combination) [pk]
+  }
+  Note: 'У полного успешного расчёта7 результатов; по2 формулы в каждом. При ошибке хранятся только доступные явно неполные части.'
+}
+
+Table PhotoMatch {
+  photo_check_id ID [not null]
+  combination CombinationKey [not null]
+  corpus_version ID [not null, note: 'Тот же снимок, что у PhotoCheck.']
+  catalog_photo_id ID [not null]
+  candidate_id ID [not null]
+  scores ScoreMap [note: 'Условно: две формулы одного назначения; у исключённого фото не создаются вымышленные scores/пары.']
+  indexes {
+    (photo_check_id, combination, catalog_photo_id) [pk]
+  }
+  Note: 'Одно сопоставление фото на комбинацию, общее для двух формул. pairs представлены MatchedRegionPair, исключённые и неназначенные области — QueryMatchRegion/CandidateMatchRegion. Пустые коллекции не заменяются вымышленными парами. Исключённое фото не подставляется в рейтинг с нулём.'
+}
+
+Table QueryMatchRegion {
+  photo_check_id ID [not null]
+  combination CombinationKey [not null]
+  catalog_photo_id ID [not null]
+  query_representation_id ID [not null, note: 'То же представление запроса, что у PhotoCheck.']
+  region_ordinal Integer [not null]
+  match_state RegionMatchState [not null]
+  indexes {
+    (photo_check_id, combination, catalog_photo_id, region_ordinal) [pk]
+  }
+  Note: 'Состояние исходной области запроса в конкретном сопоставлении. EXCLUDED соответствует excluded_query_regions, UNMATCHED — unmatched_query_regions; MATCHED требует пары. Число строк и согласованность с выбором проверяются по полноте результата.'
+}
+
+Table CandidateMatchRegion {
+  photo_check_id ID [not null]
+  combination CombinationKey [not null]
+  corpus_version ID [not null, note: 'Тот же корпус, что у PhotoMatch и PhotoCheck.']
+  catalog_photo_id ID [not null]
+  region_ordinal Integer [not null]
+  match_state RegionMatchState [not null]
+  indexes {
+    (photo_check_id, combination, catalog_photo_id, region_ordinal) [pk]
+  }
+  Note: 'Состояние исходной области кандидата в конкретном сопоставлении. EXCLUDED и UNMATCHED не смешиваются; каждая MATCHED-область соответствует одной паре.'
+}
+
+Table MatchedRegionPair {
+  photo_check_id ID [not null]
+  combination CombinationKey [not null]
+  catalog_photo_id ID [not null]
+  query_representation_id ID [not null, note: 'Снимок запроса этой проверки.']
+  corpus_version ID [not null, note: 'Корпус этой проверки.']
+  query_region_ordinal Integer [not null]
+  candidate_region_ordinal Integer [not null]
+  similarity Number [not null]
+  per_model_similarity ScoreMap [not null]
+  indexes {
+    (photo_check_id, combination, catalog_photo_id, query_region_ordinal) [pk]
+    (photo_check_id, combination, catalog_photo_id, candidate_region_ordinal) [unique]
+  }
+  Note: 'Одна назначенная пара исходных включённых областей. Два ключа обеспечивают однозначность внутри назначения. Пара общая для двух формул; её области должны иметь MATCHED в таблицах состояний. Проверка этой согласованности и условий снимков — отдельный инвариант.'
+}
+
+Table Ranking {
+  photo_check_id ID [not null]
+  combination CombinationKey [not null]
+  formula FormulaKey [not null]
+  candidate_count Integer [not null, note: 'Фактическое число допустимых кандидатов, >=0.']
+  ranking_status Text [not null, note: 'Полный порядок0–9 кандидатов отличается от частичного расчёта после ошибки.']
+  control_position_rank Integer [note: 'ControlPosition.rank: обязательность не уточнена; положительное место либо null. Остальной контекст обязательного control_position берётся из ControlTarget и состояния рейтинга.']
+  indexes {
+    (photo_check_id, combination, formula) [pk]
+  }
+  Note: 'Полный порядок одной формулы; успешный тест содержит14 рейтингов. Top-10 — первые min(10,candidate_count) элементов того же списка, не независимая копия.'
+}
+
+Table RankedCandidate {
+  photo_check_id ID [not null]
+  combination CombinationKey [not null]
+  formula FormulaKey [not null]
+  candidate_id ID [not null]
+  catalog_photo_id ID [not null]
+  corpus_version ID [not null, note: 'Контекст из PhotoCheck; тот же снимок, что у сопоставления.']
+  rank Integer [not null, note: 'Положительная позиция; в полном рейтинге непрерывна от1 до candidate_count.']
+  score Number [not null, note: 'Конечное неокруглённое значение, не вероятность.']
+  indexes {
+    (photo_check_id, combination, formula, candidate_id) [pk]
+    (photo_check_id, combination, formula, rank) [unique]
+  }
+  Note: 'Элемент полного рейтинга. match_ref представлен составной ссылкой на PhotoMatch; товар и фото должны совпадать с данными этого сопоставления.'
+}
+
+Table Diagnostic {
+  photo_check_id ID [pk]
+  stage_events StageEventList [note: 'По доступности.']
+  runtime_limits Snapshot [note: 'По доступности: фактически действовавшие ограничения.']
+  resource_observations ObservationList [note: 'По доступности: наблюдения ресурсов.']
+  primary_error DiagnosticError [note: 'По доступности.']
+  cleanup_result Snapshot [note: 'По доступности: результат освобождения ресурсов.']
+  Note: 'Безопасная диагностика проверки; секреты и полный environment не сохраняются.'
+}
+
+Table CheckAsset {
+  photo_check_id ID [not null]
+  asset_id ID [not null]
+  indexes {
+    (photo_check_id, asset_id) [pk]
+  }
+  Note: 'Проекция отношения использования файла проверкой, включая файлы её общего представления. Не требует отдельной физической таблицы: связи можно получать через представления. Неуточнённая обязательность Asset.references не меняется. Удаление одной связи не разрешает удалять файл, пока есть другие пользователи; каталог не удаляется через эту связь.'
+}
+
+Ref: CatalogEntry.corpus_version > CorpusSnapshot.corpus_version
+Ref: CatalogPhoto.(corpus_version, candidate_id) > CatalogEntry.(corpus_version, candidate_id)
+Ref: CatalogPhoto.original_asset_ref > Asset.asset_id
+Ref: CatalogRegion.(corpus_version, catalog_photo_id) > CatalogPhoto.(corpus_version, catalog_photo_id)
+Ref: CatalogRegion.mask_asset_ref > Asset.asset_id
+Ref: CatalogRegion.crop_asset_ref > Asset.asset_id
+Ref: CatalogRegionVector.(corpus_version, catalog_photo_id, ordinal) > CatalogRegion.(corpus_version, catalog_photo_id, ordinal)
+Ref: CatalogRegionVector.vector_ref > Asset.asset_id
+Ref: QueryRepresentation.processing_snapshot_id > ProcessingSnapshot.processing_snapshot_id
+Ref: QueryRepresentation.original_asset_ref > Asset.asset_id
+Ref: QueryRegion.query_representation_id > QueryRepresentation.query_representation_id
+Ref: QueryRegion.mask_asset_ref > Asset.asset_id
+Ref: QueryRegion.crop_asset_ref > Asset.asset_id
+Ref: QueryRegionVector.(query_representation_id, ordinal) > QueryRegion.(query_representation_id, ordinal)
+Ref: QueryRegionVector.vector_ref > Asset.asset_id
+Ref: PhotoCheck.group_id > CheckGroup.group_id
+Ref: PhotoCheck.corpus_version > CorpusSnapshot.corpus_version
+Ref: PhotoCheck.query_representation_id > QueryRepresentation.query_representation_id
+Ref: PhotoCheck.processing_snapshot_id > ProcessingSnapshot.processing_snapshot_id
+Ref: PhotoCheck.id - ControlTarget.photo_check_id
+Ref: ControlTarget.corpus_version > CorpusSnapshot.corpus_version
+Ref: ControlTarget.(corpus_version, resolved_candidate_id) > CatalogEntry.(corpus_version, candidate_id)
+Ref: PhotoCheck.id - MaskSelection.photo_check_id
+Ref: QueryRegionSelection.photo_check_id > MaskSelection.photo_check_id
+Ref: QueryRegionSelection.(query_representation_id, region_ordinal) > QueryRegion.(query_representation_id, ordinal)
+Ref: CandidateOverride.photo_check_id > MaskSelection.photo_check_id
+Ref: CandidateOverride.(corpus_version, catalog_photo_id) > CatalogPhoto.(corpus_version, catalog_photo_id)
+Ref: CandidateRegionSelection.(photo_check_id, catalog_photo_id) > CandidateOverride.(photo_check_id, catalog_photo_id)
+Ref: CandidateRegionSelection.(corpus_version, catalog_photo_id, region_ordinal) > CatalogRegion.(corpus_version, catalog_photo_id, ordinal)
+Ref: CombinationResult.photo_check_id > PhotoCheck.id
+Ref: PhotoMatch.(photo_check_id, combination) > CombinationResult.(photo_check_id, combination)
+Ref: PhotoMatch.(corpus_version, catalog_photo_id) > CatalogPhoto.(corpus_version, catalog_photo_id)
+Ref: PhotoMatch.(corpus_version, candidate_id) > CatalogEntry.(corpus_version, candidate_id)
+Ref: QueryMatchRegion.(photo_check_id, combination, catalog_photo_id) > PhotoMatch.(photo_check_id, combination, catalog_photo_id)
+Ref: QueryMatchRegion.(query_representation_id, region_ordinal) > QueryRegion.(query_representation_id, ordinal)
+Ref: CandidateMatchRegion.(photo_check_id, combination, catalog_photo_id) > PhotoMatch.(photo_check_id, combination, catalog_photo_id)
+Ref: CandidateMatchRegion.(corpus_version, catalog_photo_id, region_ordinal) > CatalogRegion.(corpus_version, catalog_photo_id, ordinal)
+Ref: MatchedRegionPair.(photo_check_id, combination, catalog_photo_id) > PhotoMatch.(photo_check_id, combination, catalog_photo_id)
+Ref: MatchedRegionPair.(query_representation_id, query_region_ordinal) > QueryRegion.(query_representation_id, ordinal)
+Ref: MatchedRegionPair.(corpus_version, catalog_photo_id, candidate_region_ordinal) > CatalogRegion.(corpus_version, catalog_photo_id, ordinal)
+Ref: Ranking.(photo_check_id, combination) > CombinationResult.(photo_check_id, combination)
+Ref: RankedCandidate.(photo_check_id, combination, formula) > Ranking.(photo_check_id, combination, formula)
+Ref: RankedCandidate.(photo_check_id, combination, catalog_photo_id) > PhotoMatch.(photo_check_id, combination, catalog_photo_id)
+Ref: RankedCandidate.(corpus_version, candidate_id) > CatalogEntry.(corpus_version, candidate_id)
+Ref: PhotoCheck.id - Diagnostic.photo_check_id
+Ref: CheckAsset.photo_check_id > PhotoCheck.id
+Ref: CheckAsset.asset_id > Asset.asset_id

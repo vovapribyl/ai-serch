@@ -127,7 +127,8 @@ def test_missing_process_measurement_is_unknown_not_zero():
     from product_search.infrastructure.replenishment_load_diagnostics import mac_process_sample
 
     sample = mac_process_sample(10, command=lambda *a, **k: SimpleNamespace(stdout=""))
-    assert sample == {"measurement_ok": False}
+    assert sample["measurement_ok"] is False and "processes" not in sample
+    assert sample["measurement_failure"] == {"operation": "process_list", "kind": "PROCESS_MISSING"}
 
 
 def test_instrumentation_restores_methods_even_after_failure():
@@ -295,7 +296,10 @@ def test_native_localizer_wires_measurements_without_sdk_or_socket(
     ]
     if before_sam:
         position = expected.index(("sam.predict", "before"))
-        expected[position:position] = [("mps.pre_sam_cache", "before"), ("mps.pre_sam_cache", "after")]
+        expected[position:position] = [
+            ("mps.pre_sam_cache", "before"),
+            ("mps.pre_sam_cache", "after"),
+        ]
     if empty_cache:
         expected.extend([("mps.empty_cache", "before"), ("mps.empty_cache", "after")])
     expected.append(("localizer.photo", "after"))
@@ -518,3 +522,131 @@ def test_unavailable_logging_preserves_cache_cleanup_precondition(tmp_path, monk
     ):
         pytest.fail("cache experiment requires its diagnostic sink")
     assert caught.value is original
+
+
+def test_activity_quiesces_periodic_samples_before_result_is_returned(tmp_path):
+    tmp_path.chmod(0o700)
+    samples = []
+    recorder = LoadDiagnostics(
+        tmp_path / "load.jsonl", sample=lambda: samples.append(1) or {}, max_bytes=65536
+    )
+    during = []
+
+    def photo():
+        before = len(samples)
+        assert recorder._periodic_sample()
+        during.append(len(samples) - before)
+        return 42
+
+    wrapped = recorder.wrap_activity("localizer.photo", photo)
+    assert wrapped() == 42
+    count = len(samples)
+    assert recorder._periodic_sample() and len(samples) == count
+    assert wrapped() == 42
+    count = len(samples)
+    assert recorder._periodic_sample() and len(samples) == count
+    assert during == [1, 1]
+    recorder.close()
+
+
+def test_activity_does_not_hide_measurement_failure_or_model_error(tmp_path):
+    tmp_path.chmod(0o700)
+    recorder = LoadDiagnostics(
+        tmp_path / "load.jsonl", sample=lambda: {"measurement_ok": False}, max_bytes=65536
+    )
+    original = RuntimeError("private-model-error")
+
+    def photo():
+        raise original
+
+    with pytest.raises(RuntimeError) as caught:
+        recorder.wrap_activity("localizer.photo", photo)()
+    assert caught.value is original and recorder.incomplete
+    recorder.close()
+
+
+def test_failed_os_sample_records_safe_cause_without_command_or_stderr(tmp_path):
+    import subprocess
+
+    from product_search.infrastructure.replenishment_load_diagnostics import mac_process_sample
+
+    tmp_path.chmod(0o700)
+
+    def killed(argv, **kwargs):
+        raise subprocess.CalledProcessError(-15, ["private-path"], stderr="private-secret")
+
+    sample = mac_process_sample(10, command=killed)
+    assert sample["measurement_ok"] is False
+    assert sample["measurement_failure"] == {
+        "operation": "process_list",
+        "kind": "COMMAND_FAILED",
+        "returncode": -15,
+    }
+    recorder = LoadDiagnostics(tmp_path / "load.jsonl", sample=lambda: sample, max_bytes=65536)
+    recorder.emit("resources", "sample", 0)
+    recorder.close()
+    row = json.loads((tmp_path / "load.jsonl").read_text())
+    assert row["measurement_failure"] == sample["measurement_failure"]
+    assert "private-path" not in (tmp_path / "load.jsonl").read_text()
+    assert "private-secret" not in (tmp_path / "load.jsonl").read_text()
+
+
+def test_activity_drains_inflight_sampling_before_return(tmp_path):
+    from threading import Event, Thread, current_thread
+
+    tmp_path.chmod(0o700)
+    started, release, returned = Event(), Event(), Event()
+    periodic = []
+
+    def sample():
+        if current_thread().name == "test-periodic":
+            started.set()
+            assert release.wait(3)
+        return {}
+
+    recorder = LoadDiagnostics(tmp_path / "load.jsonl", sample=sample, max_bytes=65536)
+
+    def photo():
+        thread = Thread(target=recorder._periodic_sample, name="test-periodic")
+        periodic.append(thread)
+        thread.start()
+        assert started.wait(3)
+        return 42
+
+    def request():
+        assert recorder.wrap_activity("localizer.photo", photo)() == 42
+        returned.set()
+
+    thread = Thread(target=request)
+    thread.start()
+    try:
+        assert started.wait(3)
+        assert not returned.wait(0.03)
+    finally:
+        release.set()
+        thread.join(3)
+        for worker in periodic:
+            worker.join(3)
+        recorder.close()
+    assert not thread.is_alive() and returned.is_set() and not recorder.incomplete
+
+
+def test_sampling_error_metadata_is_allowlisted(tmp_path):
+    tmp_path.chmod(0o700)
+    recorder = LoadDiagnostics(
+        tmp_path / "load.jsonl",
+        sample=lambda: {
+            "measurement_ok": False,
+            "measurement_failure": {
+                "kind": "private-secret",
+                "operation": "/private/path",
+                "stderr": "private-secret",
+            },
+        },
+        max_bytes=65536,
+    )
+    recorder.emit("resources", "sample", 0)
+    recorder.close()
+    text = (tmp_path / "load.jsonl").read_text()
+    assert "private-secret" not in text and "/private/path" not in text
+    assert json.loads(text)["measurement_failure"]["kind"] == "SAMPLE_EXCEPTION"

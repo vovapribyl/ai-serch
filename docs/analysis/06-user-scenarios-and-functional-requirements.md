@@ -28,6 +28,7 @@ ART-06 служит индексом сценариев и требований.
 | Проверка товара и поиск | [Сценарий и требования в этом файле](#4-uc-001--проверить-товар) | v0.8 / APPROVED_BY_OWNER, SRC-053 |
 | Пополнение поискового корпуса | [Функциональные требования](../../specs/corpus-optimization/functional-requirements.md) | v1 / APPROVED_BY_OWNER, утверждено 2026-10-12 |
 | Отбор масок отдельных ногтей | [Сценарий и функциональные требования](../../specs/corpus-optimization/mask-filter-functional-requirements.md) | v0.1 / DRAFT, 2026-10-19; правила и часть исходов не согласованы |
+| Локальный тестовый Web-стенд | [Сценарий и требования](../../specs/corpus-optimization/local-test-stand-requirements.md) | v0.3 / DRAFT, SRC-095/096/097; UC-012–UC-015 / FR-090–FR-117; новое фото, пересчёт, история, удаление; review v0.3:0 Critical/0 Major/1 Minor исправлено; текст ожидает утверждения |
 
 Основание документа пополнения — [утверждённый TO-BE v2](../../specs/corpus-optimization/to-be.md).
 Требования пополнения имеют собственный статус APPROVED_BY_OWNER по сообщению

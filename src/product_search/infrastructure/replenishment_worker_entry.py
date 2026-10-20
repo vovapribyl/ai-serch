@@ -436,7 +436,7 @@ def _serve_encoder(control, package, binding, guard, owner, *, diagnostics=None)
             guard.check_owner(owner, package)
             operation = handle_embedding_job
             if diagnostics is not None:
-                operation = diagnostics.wrap("encoder.photo", operation)
+                operation = diagnostics.wrap_activity("encoder.photo", operation)
             output = operation(control, job, package, files, embedding, profile)
             answer.update(status="OK", output=asdict(output))
         except NailProcessingError:

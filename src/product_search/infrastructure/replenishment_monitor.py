@@ -43,6 +43,19 @@ def _number(value):
 
 
 STOP_REASONS = {
+    "DB_READINESS_FAILED",
+    "DB_CONTAINER_EXITED",
+    "DB_AUTH_FAILED",
+    "DB_DATABASE_MISSING",
+    "DB_TARGET_MISMATCH",
+    "DB_NOT_EMPTY",
+    "DB_READINESS_OBSERVATION_FAILED",
+    "SAM_DIAGNOSTICS",
+    "WAIT_TIMEOUT",
+    "RESOURCE_STOP",
+    "DEADLINE",
+    "RECOVERY_REQUIRED",
+    "ADMISSION_LIMIT",
     "PRESSURE_CRITICAL",
     "RSS_LIMIT",
     "MPS_LIMIT",
@@ -215,6 +228,8 @@ def snapshot(root, *, now=None):
                 if _number(event.get(key)) is not None:
                     view[key] = event[key]
         if phase == "error":
+            if kind == "photo" and event.get("error_code") == "REGION_COUNT_LIMIT":
+                continue  # A durable deferred photo does not stop the batch.
             view["state"] = "ERROR"
             value = event.get("error_type", "UNKNOWN")
             view["error"] = (
@@ -261,6 +276,15 @@ def snapshot(root, *, now=None):
                             p.get("state") == "SUCCEEDED" for p in summary.get("publications", [])
                         ),
                     )
+    # Native STOP is evidence even if outer verification/archive never finishes.
+    answer_path = root / "probe050-answer.json"
+    if answer_path.exists():
+        answer = _json(answer_path)
+        if answer.get("status") in {"STOPPED", "ERROR", "UNKNOWN"}:
+            view["state"] = answer["status"]
+            batch_code = answer.get("reason", batch_code)
+    if view["closed"] and view["state"] == "RUNNING":
+        view["state"] = "UNKNOWN"
     resource_path = root / "resource-observations.jsonl"
     if resource_path.exists():
         for line in reversed(_read(resource_path, 8192, tail=True).splitlines()):
@@ -310,7 +334,7 @@ def snapshot(root, *, now=None):
     if view["failure"] is None and (
         view["error"] or batch_code and batch_code not in {"COMPLETED", "UNKNOWN"}
     ):
-        view["failure"] = _failure({}, view["worker_exit"], now)
+        view["failure"] = _failure({"diagnostic": {"reason": batch_code}}, view["worker_exit"], now)
     if view["failure"] is not None:
         view["failure"].update(
             stage=view["stage"],
@@ -321,7 +345,46 @@ def snapshot(root, *, now=None):
             controller_closed=view["closed"],
             error_type=view["error"],
         )
+    for phase, field in (("before", "stage_photos_started"), ("after", "stage_photos_finished")):
+        view[field] = (
+            len(
+                {
+                    e["photo_ref"]
+                    for e in events
+                    if e["event"] == "photo"
+                    and e["phase"] == phase
+                    and e.get("photo_ref")
+                    and e.get("stage_key") == view["stage"]
+                    and e.get("model_key") == view["model"]
+                }
+            )
+            if complete and view["stage"] is not None
+            else None
+        )
     return view
+
+
+REASON_DESCRIPTIONS = {
+    "DB_READINESS_FAILED": "не удалось подключиться к временной БД за отведённое время",
+    "DB_CONTAINER_EXITED": "контейнер временной БД завершился до готовности",
+    "DB_AUTH_FAILED": "временная БД отклонила авторизацию",
+    "DB_DATABASE_MISSING": "ожидаемая временная БД отсутствует",
+    "DB_TARGET_MISMATCH": "идентичность временной БД или контейнера не совпала",
+    "DB_NOT_EMPTY": "временная БД оказалась непустой",
+    "DB_READINESS_OBSERVATION_FAILED": "не удалось проверить или сохранить диагностику временной БД",
+    "SAM_DIAGNOSTICS": "не прошла проверка диагностики локализатора; результаты требуют проверки",
+    "WAIT_TIMEOUT": "истекло время ожидания нормальных ресурсов",
+    "RESOURCE_STOP": "ресурсный guard остановил обработку",
+    "DEADLINE": "истекло время партии",
+    "RECOVERY_REQUIRED": "требуется разбор и восстановление",
+    "ADMISSION_LIMIT": "достигнут лимит операций",
+    "PRESSURE_CRITICAL": "критическое давление памяти",
+    "RSS_LIMIT": "превышен лимит RSS",
+    "MPS_LIMIT": "превышен лимит MPS",
+    "OBSERVATION_FAILED": "ошибка обязательного измерения",
+    "JOURNAL_WRITE_FAILED": "ошибка записи ресурсного журнала",
+    "UNEXPECTED_WORKER_EXIT": "неожиданный выход worker",
+}
 
 
 def render(view):
@@ -337,14 +400,7 @@ def render(view):
     failure = view.get("failure") or {}
     worker_exit = failure.get("worker_exit") or view.get("worker_exit") or {}
     reason = failure.get("reason", "UNKNOWN")
-    description = {
-        "PRESSURE_CRITICAL": "критическое давление памяти",
-        "RSS_LIMIT": "превышен лимит RSS",
-        "MPS_LIMIT": "превышен лимит MPS",
-        "OBSERVATION_FAILED": "ошибка обязательного измерения",
-        "JOURNAL_WRITE_FAILED": "ошибка записи ресурсного журнала",
-        "UNEXPECTED_WORKER_EXIT": "неожиданный выход worker",
-    }.get(reason, "причина не установлена")
+    description = REASON_DESCRIPTIONS.get(reason, "причина не установлена")
     return "\n".join(
         [
             f"Последнее состояние: {view['state']}",
@@ -371,13 +427,23 @@ def main(argv=None, *, stdout=None, stderr=None):
             raise ValueError("Invalid monitor arguments")
 
     parser = Parser(prog="monitor-replenishment", allow_abbrev=False)
-    parser.add_argument("--runtime-root", required=True)
+    roots = parser.add_mutually_exclusive_group(required=True)
+    roots.add_argument("--runtime-root")
+    roots.add_argument("--campaign-root")
+    parser.add_argument("--notify-macos", action="store_true")
     parser.add_argument("--watch", action="store_true")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--interval", type=float, default=3)
-    parser.add_argument("--seconds", type=float, default=1200)
+    parser.add_argument("--seconds", type=float)
     try:
         args = parser.parse_args(argv)
+        if args.campaign_root:
+            from .replenishment_campaign_monitor import watch_campaign
+
+            return watch_campaign(args, stdout=stdout, stderr=stderr)
+        if args.notify_macos:
+            raise ValueError("Notifications require campaign view")
+        args.seconds = 1200 if args.seconds is None else args.seconds
         if not 1 <= args.interval <= 60 or not 1 <= args.seconds <= 3600:
             raise ValueError
         deadline = time.monotonic() + args.seconds
