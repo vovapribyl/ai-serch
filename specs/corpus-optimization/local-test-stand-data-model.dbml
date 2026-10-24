@@ -5,7 +5,7 @@
 // Ограничения нескольких строк, полнота14 рейтингов и владение файлами — в Markdown.
 
 Project PhotoCheckLogical {
-  Note: 'Локальный стенд: логическая модель v0.3. Ссылочные коллекции развёрнуты для явных связей. SQL-типы, миграции и способ хранения не выбраны.'
+  Note: 'Локальный стенд: логическая модель v0.4. Ссылочные коллекции развёрнуты для явных связей. SQL-типы, миграции и способ хранения не выбраны.'
 }
 
 Enum CheckKind {
@@ -49,7 +49,7 @@ Table Asset {
   size_bytes Integer [note: 'Условно; неотрицательный размер.']
   availability Text [not null]
   origin_ref OriginRef [not null, note: 'Логическая связь с представлением, областью или заданием; не полиморфный SQL FK.']
-  Note: 'Оригинал, thumbnail, маска, кроп, вектор или диагностика. references показаны CheckAsset и прямыми ссылками представлений/областей; обязательность коллекции по-прежнему не уточнена. Общий файл сохраняется, пока нужен любому варианту. Файлы корпуса через историю не удаляются.'
+  Note: 'Оригинал, thumbnail, маска, кроп, вектор или диагностика. references показаны CheckAsset и прямыми ссылками представлений/областей; коллекция обязательна, допускается пустая. Общий файл сохраняется, пока нужен любому варианту. Файлы корпуса через историю не удаляются.'
 }
 
 Table ProcessingSnapshot {
@@ -71,6 +71,8 @@ Table CorpusSnapshot {
   representation_profile Snapshot [not null]
   model_profiles Snapshot [not null]
   parts RefDigestList [not null]
+  source_manifest_ref ContentRef [not null, note: 'Закреплённый импортированный manifest соответствий source_row; не путь клиента.']
+  source_manifest_digest Digest [not null, note: 'SHA-256 manifest, не вымышленный digest исходного XLSX.']
   Note: 'Закреплённый корпус только для чтения. В текущем источнике674 записи:542 READY,106 DEFERRED,26 NO_NAILS;22 части индекса.'
 }
 
@@ -97,7 +99,7 @@ Table CatalogPhoto {
   indexes {
     (corpus_version, catalog_photo_id) [pk]
   }
-  Note: 'В текущем корпусе используется одно основное фото записи. regions представлены связью с CatalogRegion; обязательность самой коллекции не уточнена. Схема не вводит загрузку дополнительных фото.'
+  Note: 'В текущем корпусе используется одно основное фото записи. regions представлены связью с CatalogRegion; коллекция обязательна; пустой набор не доказывает доступность представления. Схема не вводит загрузку дополнительных фото.'
 }
 
 Table CatalogRegion {
@@ -196,12 +198,12 @@ Table PhotoCheck {
 Table ControlTarget {
   photo_check_id ID [pk]
   expected_source_row_input Text [note: 'Атрибут обязателен логически, но значение допускает null и ошибочный ввод вроде abc.']
-  source_row Integer [note: 'Обязательность не уточнена. Корректный положительный номер либо null.']
+  source_row Integer [note: 'Обязательный атрибут: корректный положительный номер либо null.']
   corpus_version ID [not null, note: 'Контекст из PhotoCheck, не дополнительный выбор пользователя.']
   resolved_candidate_id ID [note: 'Условно: идентичность разрешённой записи. Вместе с corpus_version представляет catalog_entry_ref. Включает известные DEFERRED/NO_NAILS.']
   source_status SourceStatus [note: 'Условно: исход корпуса для разрешённой записи.']
-  control_status Text [note: 'Обязательность не уточнена; значения и условия из раздела4.7.']
-  message Text [note: 'Обязательность не уточнена; пояснение причины отсутствия позиции.']
+  control_status Text [not null, note: 'Обязательно; значения и условия из раздела4.7.']
+  message Text [note: 'Атрибут обязателен; null для NOT_PROVIDED/READY с готовой позицией, иначе пояснение.']
   Note: 'Логический control обязателен у проверки даже без введённой строки. SOURCE READY и EXCLUDED_FROM_CHECK не смешиваются. Положительная позиция хранится в конкретном рейтинге.'
 }
 
@@ -227,7 +229,7 @@ Table CandidateOverride {
   indexes {
     (photo_check_id, catalog_photo_id) [pk]
   }
-  Note: 'Локальный выбор фото. enabled_region_ordinals представлены CandidateRegionSelection; прежняя неуточнённая обязательность не изменяется. Строка override без выбранных областей — исключение фото; отсутствие самого override — все исходные области.'
+  Note: 'Локальный выбор фото. enabled_region_ordinals представлены CandidateRegionSelection; коллекция обязательна, пустой набор допустим. Строка override без выбранных областей — исключение фото; отсутствие самого override — все исходные области.'
 }
 
 Table CandidateRegionSelection {
@@ -261,7 +263,7 @@ Table PhotoMatch {
   indexes {
     (photo_check_id, combination, catalog_photo_id) [pk]
   }
-  Note: 'Одно сопоставление фото на комбинацию, общее для двух формул. pairs представлены MatchedRegionPair, исключённые и неназначенные области — QueryMatchRegion/CandidateMatchRegion. Пустые коллекции не заменяются вымышленными парами. Исключённое фото не подставляется в рейтинг с нулём.'
+  Note: 'Одно сопоставление фото на комбинацию, общее для двух формул. Публикуется целиком после проверки пар/состояний/оценок. pairs представлены MatchedRegionPair, исключённые и неназначенные области — QueryMatchRegion/CandidateMatchRegion. Пустые коллекции не заменяются вымышленными парами. Исключённое фото не подставляется в рейтинг с нулём.'
 }
 
 Table QueryMatchRegion {
@@ -313,7 +315,7 @@ Table Ranking {
   formula FormulaKey [not null]
   candidate_count Integer [not null, note: 'Фактическое число допустимых кандидатов, >=0.']
   ranking_status Text [not null, note: 'Полный порядок0–9 кандидатов отличается от частичного расчёта после ошибки.']
-  control_position_rank Integer [note: 'ControlPosition.rank: обязательность не уточнена; положительное место либо null. Остальной контекст обязательного control_position берётся из ControlTarget и состояния рейтинга.']
+  control_position_rank Integer [note: 'ControlPosition.rank: обязательный атрибут; положительное место либо null. Остальной контекст обязательного control_position берётся из ControlTarget и состояния рейтинга.']
   indexes {
     (photo_check_id, combination, formula) [pk]
   }
@@ -352,7 +354,7 @@ Table CheckAsset {
   indexes {
     (photo_check_id, asset_id) [pk]
   }
-  Note: 'Проекция отношения использования файла проверкой, включая файлы её общего представления. Не требует отдельной физической таблицы: связи можно получать через представления. Неуточнённая обязательность Asset.references не меняется. Удаление одной связи не разрешает удалять файл, пока есть другие пользователи; каталог не удаляется через эту связь.'
+  Note: 'Проекция отношения использования файла проверкой, включая файлы её общего представления. Не требует отдельной физической таблицы: связи можно получать через представления. Коллекция Asset.references обязательна и может выводиться из связей. Удаление одной связи не разрешает удалять файл, пока есть другие пользователи; каталог не удаляется через эту связь.'
 }
 
 Ref: CatalogEntry.corpus_version > CorpusSnapshot.corpus_version

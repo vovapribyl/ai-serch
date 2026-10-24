@@ -19,3 +19,6 @@
 ## Пакеты будущих изменений
 
 - [Поиск по отдельным ногтям, v0.1](nail-search-v1/README.md) — отдельный проект дополнений к ART; исходные утверждённые документы не заменяет. Статус и результаты проверки находятся в индексе пакета.
+
+- [Локальный тестовый стенд: пакет и HLD](../../specs/corpus-optimization/local-test-stand-implementation-package.md) — исправления API/данных/UI и проект устройства; APPROVED_BY_OWNER, SRC-102.
+- [Стенд: пакет Spec Kit для реализации](../../specs/002-local-test-stand/README.md) — спецификация, план, OpenAPI, UI и задачи; APPROVED_BY_OWNER, SRC-102.

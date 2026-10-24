@@ -4391,3 +4391,562 @@ NO_NAILS и отсутствующий выбор INITIAL различимы, UN
 | Проверка |139 model-free тестов PASS (88+51); официальный DBML parser PASS, встроенная копия равна .dbml. Первый pytest без PYTHONPATH не собрал модули; исправлена команда запуска, код не менялся. Ссылки и diff проверяются перед коммитом |
 | Review / метод | Новое независимое review не проводилось: нормативное содержание и программная логика в этой задаче не менялись. Verification-before-completion; дополнительные книжные правила не применялись, модель исполнения UNKNOWN |
 | Границы | Локальный коммит не утверждает DRAFT, не запускает ML/БД/Web и не публикует private-артефакты. Push не запрошен |
+
+### Сводка пяти записей после дополнения API выбором масок
+
+Пять задач: требования v0.2, четыре самостоятельных UC, логическая модель,
+DBML-представление и сохранение пакета/контекста; четыре FULL и одна STANDARD.
+По записям известны результаты первого независимого review четырёх задач:
+две без замечаний, одна с Minor, одна с Major; суммарно0 Critical/1 Major/1 Minor.
+Для сохранения пакета новое review не проводилось. После Major модели
+зафиксировано повторное review PASS; после Minor UC — исправление и самопроверка.
+Позднее владельцем выявлен дефект покрытия связей DBML, исправленный с новым
+review PASS; тяжесть позднего замечания не зафиксирована, UNKNOWN.
+Зафиксированы три эпизода исправлений: связь UC, момент фиксации выбора,
+скрытые связи DBML. Редакционное пояснение словаря было новым пожеланием,
+а не дополнительным дефектом. Подтверждённые изменения вне scope не сообщались;
+это не доказательство их отсутствия. Данные не позволяют определить причинный
+эффект книжных правил; проверки документов и model-free тесты не доказывают
+реализацию стенда или качество поиска.
+
+### 2026-10-20 — Анализ модели данных по Implementing DDD
+
+| Поле | Наблюдение |
+|---|---|
+| Тип / scope | STANDARD; по прямой просьбе владельца выполнен анализ существующей модели v0.3 с позиции senior data engineer; модель и требования не редактировались |
+| Результат | [Отчёт](../specs/corpus-optimization/local-test-stand-data-model-review.md): четыре рекомендуемых уточнения логического контракта — полнота отдельного PhotoMatch, согласованность производных значений, шесть строк с UNKNOWN обязательностью, происхождение source_row. Отдельно даны рекомендации к техническому плану и расчёт объёма; рекомендации не утверждены |
+| Метод / книги | book-guidance: Implementing DDD mini, upstream893a88a6fce3a80c565bf39ac65021b43a8b2990; границы согласованности, идентичность, неизменные значения и проекции. Это правила по мотивам книги, не её полный текст. Ponytail использован для отказа от необоснованных таблиц/слоёв; verification-before-completion для проверки отчёта. Модель исполнения UNKNOWN |
+| Проверка | Сопоставлены модель §§1–9, DBML, FR-090–FR-117, релевантные API и безопасный отчёт корпуса. Проверены равенство DBML-копий, ссылки нового отчёта, таблицы/fences, конфликтные маркеры, расчёт количества элементов и git diff --check; результаты проверки зафиксированы в текущем чате |
+| Review / ограничения | Независимое review анализа не проводилось; оценка понятности владельцем UNKNOWN. Четыре пункта — рекомендации текущего анализа, не статистика независимого review и не доказанные runtime-дефекты. Новые сценарии сбоев не выполнялись; БД/ML/миграции/публикация/commit/push не запускались. Прежние DRAFT и owner gate сохранены |
+
+### 2026-10-20 — Понятные пояснения и выводы в документе модели
+
+| Поле | Наблюдение |
+|---|---|
+| Тип / scope | STANDARD; по просьбе владельца сохранены выводы обсуждения и заменены вступительные пояснения сущностей формулировками из чата; нормативная схема не менялась |
+| Результат | В local-test-stand-data-model.md обновлены восемь вступлений §4, описаны все26 блоков DBML. Добавлен §10: назначение разбиения, четыре рекомендации анализа, кандидаты на упрощение хранения и ограничение вывода из-за выборочного чтения UC/API. Рекомендации не выданы за согласованное физическое решение |
+| Проверка | Снимок до правки сопоставлен с результатом: все строки таблиц атрибутов и DBML посимвольно сохранены; вне восьми вступлений и нового §10 текст прежний. Проверены упоминания всех26 блоков, локальные ссылки, fences, конфликтные маркеры и git diff --check |
+| Метод / review | Сохранены ранее применённые выводы book-guidance / Implementing DDD mini, upstream893a88a6fce3a80c565bf39ac65021b43a8b2990; новые книжные источники не читались. Независимое review дополнения не проводилось; модель исполнения и оценка понятности владельцем UNKNOWN |
+| Границы | v0.3 / DRAFT / OWNER_REVIEW_PENDING сохранён. Поля, обязательность, связи, FR и отдельный DBML-файл не менялись; прежнее review не распространено на новое дополнение. Код/БД/ML/миграции/commit/push не выполнялись |
+
+Позднее замечание владельца и исправление,2026-10-20: после замены пояснений
+сохранились смешанные таблицы атрибутов разных сущностей, что затрудняло чтение.
+По просьбе «Перепиши документ» переработан §4: тематические группы и27 отдельных
+подразделов с описанием и собственной таблицей —26 блоков DBML и вложенный
+ControlPosition. Общие пояснения вынесены отдельно. Все64 исходные строки
+словаря перенесены с сохранением типов, обязательности и описаний; квалификаторы
+имён сокращены внутри однозначного подраздела. Вспомогательные блоки раскрыты
+из существующего DBML, новые нормативные поля не вводились. Проверены карта
+переноса64/64, покрытие26 блоков, таблицы/fences/локальные ссылки/конфликтные
+маркеры и git diff --check; DBML и содержание §§1–3/5–10 сохранены, кроме
+редакционной заметки. Независимое review этой переработки не проводилось;
+тяжесть замечания UNKNOWN. Это исправление представления исходной задачи,
+а не новая задача в счётчике качества.
+
+Продолжение по просьбе владельца,2026-10-20: раскрыт §5 модели. Для state,
+stage, outcome, history_status, cleanup_status и полноты вычислений добавлены
+назначение и отдельные таблицы значений с понятными пояснениями. Разведены
+ошибка выполнения и ошибка сохранения, очистка ресурсов и удаление файлов,
+полный пустой рейтинг и неполный результат. Сверены релевантные FR-102–106/109/112
+и API-примеры; новые статусы, матрица переходов или нормативные решения
+не вводились. Проверены полнота существующих перечислений, сохранность текста
+вне §5, таблицы/ссылки/fences/конфликтные маркеры и git diff --check.
+Маршрут STANDARD; новые книжные источники не применялись; независимое review
+не проводилось. Это продолжение пояснительной переработки того же документа,
+а не новая запись счётчика. DBML, ФТ/API и статус DRAFT не менялись.
+
+### 2026-10-20 — Сценарии приёмки API в формате Gherkin
+
+| Поле | Наблюдение |
+|---|---|
+| Тип / scope | STANDARD; по просьбе владельца существующее поведение API и критерии приёмки представлены сценариями Given/When/Then без нового нормативного решения |
+| Результат | §12 local-test-stand-api-examples.md:8 Feature-блоков,43 сценария, включая9 Scenario Outline с30 строками Examples. Готовность/health, загрузка, повторы/единственность, рейтинги/контрольная строка, разбор/файлы/выбор, пересчёт, ошибки/история/restart и удаление. Теги существующих FR, назначение и свидетельства проверки; UI и команды запуска выделены как дополнительные проверки |
+| Канонизация | В ART-09 добавлена ссылка на производную Gherkin-детализацию;28 канонических критериев не изменены. Прежние API-примеры и предлагаемые коды остаются DRAFT; все сценарии PLANNED / NOT_EXECUTED |
+| Проверка | Сохранность прежнего API-текста и HTTP-блоков, Given/When/Then каждого сценария, соответствие placeholders заголовкам Examples, структура примеров, валидность FR-тегов, локальные ссылки/таблицы/fences/конфликтные маркеры и git diff --check. Это статическая проверка документа; Gherkin runner, step definitions, API/БД/ML и сценарии отказов не запускались |
+| Метод / review | Контракты ART-09 и сопоставление существующих FR/API; книжные правила не применялись, инженерная схема не менялась. Независимое review не проводилось; модель исполнения и оценка понятности владельцем UNKNOWN |
+| Границы | Утверждение контракта, новая реализация, runtime-переход, публикация, commit/push не выполнялись. Предыдущие изменения модели/журнала и посторонние untracked-файлы сохранены |
+
+### 2026-10-20 — Сбор и книжная проверка пакета реализации стенда
+
+| Поле | Наблюдение |
+|---|---|
+| Тип / scope | STANDARD; по просьбе владельца собраны документы для фронта и новых функций, проверены по book-guidance. Нормативное содержание, статусы и runtime-допуски не менялись |
+| Результат | [Индекс и отчёт](../specs/corpus-optimization/local-test-stand-implementation-package.md):11 документов основного пакета, порядок чтения, подтверждённые согласования,6 наблюдений/рекомендаций и4 ранее выявленных вопроса модели без повторного учёта.12 SHA-256 фиксируют версии источников, включая HLD пополнения как документ другой области |
+| Основные вопросы | Группированная история и чтение неполных результатов требуют уточнения API; макет не отражает все функции v0.3; схемы/план интеграции явно оставлены будущей работе; обнаружена опечатка2097х1520 в строке лимита HTTP413. Открытые решения отделены от дефектов и не превращены в новый owner gate |
+| Метод / книги | APoSD mini — основной набор, публичный контракт и скрытие сложности; Clean Architecture mini — ответственность UI/HTTP/сценариев; Implementing DDD mini — ранее прочитан в чате и повторно применён к жизненному циклу/проекциям. Upstream893a88a6fce3a80c565bf39ac65021b43a8b2990. Полные книги и Clean Code не применялись; модель исполнения UNKNOWN |
+| Проверка | Ссылки и anchors отчёта,28 уникальных FR=28 acceptance rows,11 маршрутов,43 Gherkin-сценария,13 JSON bodies, равенство DBML-копий и26 блоков/47 Ref; таблицы/fences/конфликтные маркеры, source SHA и git diff --check. Это проверка документации, не запуск Gherkin/API/БД/ML |
+| Review / границы | Авторский анализ; независимое review не проводилось. Тяжесть по независимому review и оценка понятности владельцем UNKNOWN. Исходные документы и прежние правки сохранены; новый индекс/отчёт не утверждает реализацию, исправления рекомендаций, миграции, активацию, commit/push |
+
+### 2026-10-20 — Исправления пакета и HLD локального стенда
+
+| Поле | Наблюдение |
+|---|---|
+| Тип / scope | FULL; прямое поручение владельца внести исправления и затем подготовить краткий HLD с таблицами/диаграммой, SRC-100. Подготовка зависимых черновиков разрешена этим поручением, утверждение итогового текста не предполагается |
+| Результат | HLD v0.1: одно FastAPI-приложение/простой frontend, отдельный worker, метаданные в существующем PostgreSQL, private файлы и неизменный offline-корпус; Mermaid7 узлов, ответственность, потоки, хранение, остановки и проверки. API v0.2: страницы групп/записей, частичные ответы, минимальные схемы/квитанции, лимит файла. Модель v0.4/DBML: равенства производных данных, публикация целиком, обязательность и manifest источника. В описании UI карта состояний, HTML не изменялся |
+| Синхронизация | SRC-100, ART-07, навигация ФТ/ART-09/README, current-context, индекс/отчёт пакета и исторический отчёт модели.28 FR и все канонические acceptance rows посимвольно сохранены. Старые source digest и результаты review обозначены историческими |
+| Метод / книги | Clean Architecture mini — ответственность и зависимости HLD; APoSD mini — простой контракт клиента; Implementing DDD mini — целостность результатов и неизменные варианты; upstream893a88a6fce3a80c565bf39ac65021b43a8b2990. Brainstorming — архитектурный вариант/альтернативы, diagram-design — минимальная схема Mermaid согласно AGENTS. Модель исполнения UNKNOWN |
+| Проверка | Статическая проверка12 документов, ссылок/anchors/таблиц/fences/конфликтов,15 JSON bodies,48 Gherkin-сценариев, сохранности28 FR/канонических критериев, совпадения Markdown/DBML и уникальности SRC-100; официальный @dbml/core parse dbmlv2 PASS26/47; git diff --check PASS. Mermaid структурно проверен, без рендера |
+| Первое review | Один независимый read-only reviewer stand_hld_review:0 Critical/1 Major/1 Minor. Major — неоднозначная выдача полного результата из памяти при отказе записи; Minor —204 на скрытую запись с незавершённой очисткой |
+| Исправления / повторное review | Разведены completeness и history_status; полный проверенный результат из памяти COMPLETE при FAILED с предупреждением. ПовторDELETE продолжает pending cleanup,204 только по завершении. Согласованы API/HLD/модель/Gherkin. Один цикл доработки с уточнением оставшихся формулировок; повторное review PASS,0 Critical/0 Major/0 Minor. Reviewer файлы не изменял |
+| Границы | DRAFT / OWNER_REVIEW_PENDING; требуется утверждение владельца до реализации. Код, SQL/миграции, API/БД/ML, HTML-макет, Gherkin runner, приёмка, активация и commit/push не выполнялись. Права доступа и действующие ceilings не расширены; оценка понятности владельцем UNKNOWN |
+
+Позднее замечание владельца и исправление,2026-10-21: в HLD не была явно
+раскрыта гексагональная граница проекта. По вопросу владельца и «Давай добавим»
+HLD обновлён до v0.2: §3.1 содержит схему зависимостей кода, два входных и семь
+строк выходных ролей, владельцев портов, разделение политики/механизмов,
+composition root/worker и проверки границ. Сверены hld.md §4.1, nail_ports.py
+и replenishment_ports.py; существующие порты не выданы за готовые адаптеры
+стенда. Синхронизированы версия в навигации, контекст и локатор SRC-100.
+Самопроверка ссылок/таблиц/fences/имён портов/diff-check PASS; функции/API/данные
+не менялись. Независимое read-only review дополнения stand_hld_review PASS,
+0 Critical/0 Major/0 Minor; это отдельное review дополнения, не замена первому
+результату v0.1. Тяжесть замечания владельца UNKNOWN. Mermaid без рендера,
+runtime не выполнялся. Новый task count не создаётся; статус DRAFT сохранён.
+
+Продолжение по просьбе владельца,2026-10-21 (STANDARD): HLD дополнен
+sequence-диаграммами четырёх UC — приём и фоновый расчёт UC-012 разнесены,
+UC-013/014/015 показаны отдельно; всего5 диаграмм. Добавлена таблица общих
+ошибок. Обсуждённые названия «оркестратор проверки» и «оркестратор заданий»
+сопоставлены с прежними ролями, новые сервисы/очередь/статусы не введены.
+Проверены соответствие контракту и структура Mermaid, ссылки/fences/diff-check;
+28 FR и API/данные не менялись. Независимое review дополнения не проводилось,
+Mermaid не рендерился, runtime не выполнялся. Сохраняются прежние результаты
+review отдельных частей и DRAFT; новая запись счётчика не создаётся.
+
+### Сводка пяти записей после сохранения пакета и контекста
+
+Пять задач: анализ модели, понятные пояснения/переработка словаря, Gherkin API,
+сбор/книжная проверка пакета, исправления/HLD; четыре STANDARD и одна FULL.
+Независимое review есть у одной задачи: первое0 Critical/1 Major/1 Minor,
+после одного цикла доработки — PASS0/0/0. Первый проход без обязательных
+исправлений:0/1; остальные четыре задачи без независимого review и не входят
+в знаменатель. По замечанию владельца отдельно исправлялись смешанные таблицы
+словаря; тяжесть замечания UNKNOWN. Раскрытие §5 и Gherkin были пожеланиями,
+а не доказанными дефектами. Старые рекомендации модели не считаются новыми
+независимыми находками проверки пакета. Подтверждённые изменения вне scope
+не сообщались; отсутствие дефектов и причинный эффект книг не установлены.
+
+
+### 2026-10-21 — Spec Kit-пакет реализации локального стенда
+
+| Поле | Наблюдение |
+|---|---|
+| Тип / scope | FULL, SRC-101: подготовка связанного DRAFT-пакета на основе ФТ/API/данных/HLD и указанного владельцем preview.html. Код и выполнение задач не входят |
+| Результат | [Feature 002](../specs/002-local-test-stand/README.md): spec, plan, research, проект 9 физических таблиц, прикладные/lifecycle/UI/HTTP-контракты, OpenAPI, quickstart, два checklist, 57 задач, task-map и покрытие 28 FR, source manifest. Точный внешний HTML и внутренний iframe закреплены SHA-256; частные фото/HTML в Git не переносились |
+| Метод / навыки | Spec Kit specify → plan → tasks → checklist → read-only analyze; локальные setup/prerequisites/template scripts. Конституция остаётся шаблоном; применены действующие AGENTS/governance/development-method по прецеденту feature 001. Локальные номера вместо новых T/US/CHK. Сохранены ранее применённые правила Clean Architecture/APoSD/DDD; ui-ux-pro-max — targeted modal keyboard focus. Новые главы/книги не добавлялись; модель исполнения UNKNOWN |
+| Синхронизация | Feature context переключён на 002 без смены фактической Git-ветки codex/upload-optimiz. Пакет 001 и прежние dirty/untracked материалы сохранены. Обновлены SRC-101, навигация пакета, README и current-context |
+| Самопроверка / analyze | 17 артефактов; Markdown-ссылки/anchors/таблицы/fences/конфликты, 57 последовательных невыполненных задач и их machine map, плановое покрытие 28/28 FR, hashes источников и точного HTML. FastAPI OpenAPI model validation + 81 local refs, 11 уникальных операций. Prerequisites resolve на feature 002; git diff --check PASS. Это статические проверки, не runtime/приёмка |
+| Первое review | Один независимый read-only reviewer stand_hld_review: 0 Critical / 2 Major / 0 Minor. Major: недостаточно определён durable cleanup после снятия uses; порядок задач не обеспечивал import-safe RED, подготовку process-тестов и RED runtime validation |
+| Исправления / повторное review | В существующую таблицу добавлены внутренние delete_state/delete_plan, порядок TX/FK и restart/retry. Уточнены scaffold, подготовка process tests и RED/GREEN runtime package/pins; поздний шаг только подготавливает конкретный профиль. Один цикл доработки; повторное read-only review PASS, 0 Critical / 0 Major / 0 Minor |
+| Границы | DRAFT / OWNER_REVIEW_PENDING до утверждения исходного пакета и плана владельцем. Все 57 задач не выполнены. API/Gherkin runner/БД/ML/browser QA не запускались; миграции/код/активация/commit/push не выполнялись. Новые RSS/MPS/deadline defaults не вводились. Оценка понятности владельцем UNKNOWN; новых пожеланий после фиксации результата пока нет |
+
+
+### 2026-10-21 — Фиксация утверждения пакета стенда
+
+| Поле | Наблюдение |
+|---|---|
+| Тип / scope | STANDARD: синхронизация уже принятого владельцем статуса по прямому ответу «СОгласовано», SRC-102; новые проектные решения не вводились |
+| Результат | [Утверждение](../specs/002-local-test-stand/approval.md), snapshot точных версий до записи статуса; актуальные README/current-context/индекс и источник. Утверждены исходные документы стенда и feature 002, включая 9 таблиц, API/UI и 57 задач |
+| Проверка | Source hashes, неизменность содержательных файлов пакета, SHA указанного HTML, локальные ссылки/таблицы/конфликтные маркеры и git diff --check; результаты по фактическому выводу проверки |
+| Review / границы | Независимое review этой синхронизации не проводилось; ранее пакет прошёл независимое review PASS. Книги не требуются: инженерное содержание не меняется. 57 задач не выполнены; допуски БД/миграций/native/process/ML не расширены; код/runtime/commit/push не выполнялись. Оценка понятности UNKNOWN |
+
+
+### 2026-10-21 — Начало реализации стенда, model-free этап
+
+| Поле | Наблюдение |
+|---|---|
+| Scope / статус | Реализация утверждённого feature 002 по SRC-103, IN_PROGRESS. Создан и прикреплён отдельный worktree codex/local-test-stand; исходные dirty документы сохранены |
+| Результат этапа | Контракты выбора/лимитов, приватные файлы, reader каталога, SQL metadata/проект миграции, injected-driver jobs/runtime, 14 рейтингов и часть application. 22октября добавлены GET status/results/candidate, Catalog port и pure calculator. Полный UC/API/UI/physical worker/долговечная история не готовы |
+| Метод / книги | Spec Kit implement, TDD, using-git-worktrees, ponytail, verification-before-completion. Clean Architecture mini, upstream из локального book-guidance source-manifest: plain данные, application-owned ports, сборка снаружи. 22октября mini перечитан: read projections и calculator остаются в core, HTTP/OS снаружи. Другие mini/full в этой задаче не применялись; модель исполнения UNKNOWN |
+| Проверка | Продолжение22октября:213 PASS,0 SKIP (133 stand +80 регрессионных), включая16 SQL-тестов, calculator→application→HTTP и SQL→GET results→lost ranking→PARTIAL. Ruff PASS; source hashes22/23 прежние, известное multipart-отличие pyproject сохранено; точный SHA HTML совпал. Исходные schema/метаданные частного индекса просмотрены без вывода ID/фото/vectors; scoring/replay реального корпуса не выполнялся |
+| Review / исправления | Один read-only reviewer; первые 2 Major runtime/catalog, затем 2 Major application при расширении scope. При расширении SQL — ещё2 Major; частичного API —1 Major/1 Minor. Все воспроизведены синтетическими regression RED→GREEN; Minor setup truncated test исправлен. 22октября read/API/catalog review нашло ещё2 Major: недоступный original URL и upload pixel limit при выдаче corpus image. Оба исправлены RED→GREEN; повторное review вместе с calculator PASS0/0/0, независимо48 PASS. [Подробности](../specs/002-local-test-stand/implementation-progress.md) |
+| Открыто / границы | 7 строк tasks закрыты, остальные остаются невыполненными или частичными. По SRC-104 проверены frozen migration upgrade/constraints/downgrade и History в одноразовом PostgreSQL через Colima. Прежняя ошибка default socket не означала остановку Colima. Контейнер/tmpfs/credentials удалены; рабочая БД не затронута. Добавлен multipart parser, проверен только в /tmp, shared .venv не менялась. Native/process/ML, активации, commit/push нет; пользовательская приёмка/оценка понятности UNKNOWN |
+
+
+Продолжение той же задачи после просьбы применить Superpowers/ponytail:
+сохранены PNG masks/crops, геометрия и vectors JSON; query payload/uses/results
+фиксируются одним TX, immutable retry, fault-injected rollback и lost-file
+PARTIAL проверены. Использованы existing StandArtifacts/Pillow/9 таблиц;
+новых зависимостей/DDL нет. Superpowers: TDD, requesting-code-review,
+verification-before-completion; ponytail — reuse, без отдельных сервисов.
+Правила Clean Architecture mini из этой задачи сохранены: core проверяет
+identity/profile/selection, PNG/JSON/SQL остаются в adapters.
+
+Итог231 PASS,0 SKIP (151 stand +80 регрессионных), включая20 SQL-тестов;
+Ruff PASS. Независимое read-only review нового query scope: PASS0/0/0;
+72 model-free и отдельно30 DB/связанных тестов PASS, это перекрывающиеся наборы.
+Temporary PostgreSQL/tmpfs/credentials удалены. Схема и source baseline не
+менялись; выборочно исправлены ошибочные synthetic dimension fixtures.
+Worker/UI/полные history/recalc/delete остаются открыты; нового owner-gate
+для runtime этим результатом не закрыто. Запись счётчика задачи не добавлялась.
+
+
+Продолжение той же реализации22октября по команде «Переходи к следующему шагу»:
+worker entry point/bridge соединяют calculator, job events и application на
+fake process driver. Стадии и разрешённые ошибки сохраняются; deadline/resource
+STOP важнее buffered success, cleanup/history независимы. TDD выявил и исправил
+done-before-drain, ложный SAVED при cleanup retry, потерю RESOURCE_STOP и
+зависший cleanup после восстановления ownership. Новых зависимостей/DDL нет.
+Итог254 PASS,0 SKIP (174 stand +80 регрессионных), включая21 SQL-тест; Ruff PASS.
+Один независимый read-only reviewer: PASS0/0/0, отдельно51 тест PASS.
+Temporary PostgreSQL/tmpfs/credentials удалены. Native process host/event pump,
+полный lifecycle и UI остаются открыты; реальный ML/corpus/probes не запускались.
+Tasks по-прежнему7/57; новая запись счётчика не создавалась. Приёмка владельцем
+этого результата и оценка понятности UNKNOWN.
+
+
+Продолжение той же задачи22октября: по «Разрешаю следующий этап» реализованы
+StandProcessDriver на существующих ModeLease/OwnedProcesses, private JSON
+reader и явный FastAPI lifespan/event pump. Режим STANDARD; TDD, Superpowers,
+ponytail reuse и Clean Architecture mini; OS/thread/transport остались снаружи.
+Временная БД по сохраняющемуся SRC-104;10 коротких process probes без SDK/фото.
+RED→GREEN: порядок clock/sample, mismatch runtime и rollback Thread.start.
+Review нашло2 Major (FIFO blocking и escaped-descendant false cleanup) и1 Minor
+(тест смешивал terminal/cleanup); оба Major воспроизведены и исправлены,
+повторный read-only review PASS0/0/0, отдельно59 тестов PASS.
+Итог277 PASS,0 SKIP (197 stand +80 регрессионных), включая21 SQL и10 process;
+Ruff PASS. Temporary PostgreSQL/tmpfs/credentials удалены, проверенные helpers
+завершились и leases освобождены. Tasks8/57,051 закрыта,017–019 частичные.
+Новых зависимостей/DDL нет; upstream supervisor/CLI не менялись. Реальная ML
+composition/telemetry/guardian/result IPC и startup recovery, UI и остальные
+UC не готовы. Пользовательская приёмка и оценка понятности UNKNOWN; нового
+счётчика задачи не добавлено. Модель исполнения UNKNOWN.
+
+
+Продолжение той же реализации22октября по следующему «Разрешаю»: pinned model
+factories связаны с calculator и SHA artifacts; реализованы bounded full-result
+exchange, MPS pulse/observer, independent guardian и startup INTERRUPTED послеlease,
+без auto-resume. Режим STANDARD; Superpowers/TDD/verification, ponytail reuse,
+Clean Architecture mini; других mini/full не было. Shared observer получил optional
+safe-reader callback (3 строки,41 прежний model-free тест), default сохранён.
+Review нашло deadline bypass черезstage save: RED→GREEN и повторное PASS0/0/0,
+независимо75 связанных тестов. Итог366 PASS,0 SKIP (232 stand +134 регрессионных),
+23 SQL/13 process; Ruff40files/diff-check PASS. Test DB/tmpfs/credentials удалены;
+helpers/leases очищены. Новых библиотек/DDL нет. Model SDK/host signals подменены,
+реальный ML/corpus/RSS/MPS не проверялся. Актуального stand execution package нет;
+runtime-profile.template.json сохраняет UNKNOWN/null и не запускается. Исторические
+grants корпуса не переиспользованы. Main activation/UI/полные history/recalc/delete
+не завершены. Tasks9/57,019 закрыта; source baseline не переписан. Новый счётчик
+задачи не создан, пользовательская приёмка/оценка понятности UNKNOWN.
+
+
+Продолжение той же задачи22октября по «Продолжи»: STANDARD, Superpowers/TDD,
+ponytail reuse и Clean Architecture mini. Реализованы private pinned profile loader,
+независимый grant, явная main/worker composition, local CandidateIBinding в одном
+worker для общего MPS учёта, startup DB/user/column checks и recovery. Новых DDL/
+зависимостей нет. Review1 Major: private catalog_profile давал500 Check; RED→GREEN,
+public projection сохранена отдельно от canonical snapshot. Вложенные roots также
+RED→GREEN. Повторное read-only review PASS0/0/0,31 PASS/1 DB skip. Основной прогон
+385 PASS,0 SKIP (251 stand +134 regressions),24 SQL/14 process; Ruff46/diff-check PASS.
+Providers/host samples
+synthetic, model preflight в SQL composition тесте подменён. Реальный SDK/корпус/
+память не проверялись. Template null/UNKNOWN; старые grants не использовались.
+Source baseline сохранён:21/23 SHA прежние, изменения pyproject и main объяснены.
+Временная DB/tmpfs/credentials удалены; tasks9/57. UI/history/recalc/delete и реальный
+профиль/активация открыты. Новая задача счётчика не создана; пользовательская приёмка
+и оценка понятности UNKNOWN.
+
+
+Продолжение той же задачи22октября: STANDARD, UI UC-012 по approved макету,
+Superpowers/TDD/verification, ponytail, ui-ux-pro-max focus query; Clean Architecture
+mini (версия UNKNOWN) применён к границе transport/DOM и core. Новых библиотек/
+DDL нет;4local UI-файла включены в пакет, offline wheel byte-for-byte PASS из/tmp,
+shared .venv не менялась.9начальных UI RED +404static → GREEN; отдельные RED→GREEN
+для staleGET/view-draft, feedback, partial matches, detail ordering и modalfocus.
+Read-only review первоначальных дефектов завершён повторным PASS0/0/0;22Node/
+15HTTP overlap, focus delta отдельноPASS. Итог406PASS,0SKIP =386Python +20Node,
+24SQL/14process; Ruff47/format/diff-checkPASS. Browser synthetic fixture: picker,
+processing/stage, rank18,2/4lists, details/masks, reload, light/dark и клавиатура;
+source сравнивался на1280×960, reference начальное состояние изменено только в
+privatecopy. Screenshot/checks сохранены приватно; network trace/375px/reduced-motion
+runtime не выполнялись. Дополнительная source/busy сверка1280×960 на in-memory
+hold без worker/ML подтвердила inert фон, Escape/Tab/reload; screenshots сохранены.
+Закрыты029–031, всего12/57;
+история/пересчёт/удаление и реальный profile/ML открыты. Source21/23SHA прежние,
+pyproject delta расширен package-data, baseline не переписан. Owned UI servers,
+вкладки и temporary DB/tmpfs/credentials очищены. Новая задача счётчика не создана;
+приёмка владельцем и оценка понятности UNKNOWN.
+
+
+Продолжение той же задачи22октября: STANDARD, UC-013/032–037; Superpowers/TDD,
+ponytail, Clean Architecture mini (версия UNKNOWN). Full Selection, immutable
+вариант/shared query, SQL rollback, vector-only native branch/IPC, UI draft/cancel/
+rejection/retry/reload и excluded reinclude реализованы без новых DDL/dependencies.
+Review2 Major воспроизведены RED→GREEN; remaining ordinal/permodel negatives также
+закреплены. Повторные backend/UI и native review PASS0/0/0. Итог432 PASS,0SKIP
+(280 stand +125 regressions +27Node),26SQL/14process; Ruff45/format/diff-check и
+offline wheel4assets PASS. Browser synthetic exclude17→reload→restore18/rank1,
+empty query/overlay/cancel/focus; последнийviewport1265×712, без нового source
+comparison или network trace. Широкий tests:1348PASS/36SKIP/10FAIL/1ERROR;
+AF_UNIX long path подтверждён bind-пробой,54 связанных теста повторноPASS с коротким
+basetemp. Отсутствующий legacy candidate_i_fake_server.py не существует в baseline;
+общий набор не объявлен зелёным. Tasks18/57; история/delete/profile/realML/replay/
+активация открыты. Source21/23SHA прежние; preview SHA прежний; baseline сохранён.
+Новая задача счётчика не создана; приёмка владельцем и оценка понятности UNKNOWN.
+
+Очистка того же продолжения подтверждена: temporary PostgreSQL/tmpfs/credentials
+удалены, owned UI-серверы остановлены и вкладки закрыты. Старые9 ссылок журнала
+на worktree1eaf недоступны; новые ссылки текущего дополнения исправны.
+NO_NAILS для recalc дополнительно отклонён на application boundary после RED;
+повторное delta review PASS, тест включён в432.
+
+
+Продолжение той же задачи23октября: STANDARD, UC-014/038–043. Исполнитель сам
+реализовал History.page/app/HTTP и UI по утверждённым контрактам. Superpowers/
+executing-plans/TDD/verification и ponytail; Clean Architecture mini из локального
+agent-rules-books commit893a88a6fce3a80c565bf39ac65021b43a8b2990: core владеет
+правилами чтения и портом, SQL/HTTP снаружи. Full не применялся. UI-UX Pro Max:
+проверенный active navigation/error announcement query, исходные токены сохранены.
+Новые пожелания/scope/DDL/dependencies не добавлены. RED8backend +8UI; ещё1metadata
+и3UI race/reload RED→GREEN. Сначала исправлена fixture PENDING/delete_plan и
+повторён поведенческий RED. Bounded cursor дополнительно проверен уже GREEN.
+Read-only reviewer:0Critical/0Major/1Minor (late history GET), после исправления
+PASS0/0/0. Relevant456PASS/0SKIP (293 stand +125 regressions +38Node),31SQL/14process;
+Ruff46/check/format, offline4assets wheel, source21/23 и approved mockupSHA PASS.
+Browser synthetic24groups/23variants/rootdeleted/secondpage→check/control118,
+TIMEOUT, PARTIAL/missingoriginal→reload conditions, светлый default1265×712.
+Пустота/read errors/busy — Node/HTTP, не все отдельные browser-прогоны. Private
+screenshots/evidence сохранены. Исходный seed fake; реальные SDK/корпус/ресурсы не
+проверялись. Общий legacy suite не повторяли; known missing helper сохраняется.
+Tasks24/57, следующая UC-015/delete; профиль/ML/активация/общая приёмка открыты.
+Новая задача счётчика не создана; пользовательская приёмка/оценка понятности UNKNOWN.
+
+Очистка того же продолжения23октября: тестовый PostgreSQL/tmpfs/credentials
+удалены, UI-сервер/вкладка закрыты. Colima остановлена, как до задачи, после
+проверки отсутствия других работающих контейнеров; VM-диск/volumes не удалялись.
+Текущие ссылки/маркеры,24 отметки tasks и diff-check PASS; старые записи журнала
+не переписывались.
+
+
+Продолжение той же задачи23октября: STANDARD, UC-015/044–050. Superpowers/TDD,
+ponytail; Clean Architecture mini commit893a88a6fce3a80c565bf39ac65021b43a8b2990:
+порядок удаления в application, SQL/files через порты. DDL/dependencies/scope и
+новые пожелания не добавлялись.6 backend +7 UI RED до GREEN. Durable PENDING plan,
+shared ownership, tombstone, retry/restart, HTTP204 только после cleanup и UI
+confirmation/reload реализованы. Независимый reviewer нашёл1Major lost commit
+response: SQL RED оставил4 общих файла. Исправлено согласованием current с durable
+state; ACTIVE остаётся владельцем, unknown закрывает cleanup. Повторное review
+PASS0/0/0; независимый model-free repro GREEN, SQL reviewer не запускал.
+Relevant479PASS/0SKIP (309stand +125regressions +45Node),46SQL/14process; Ruff47,
+format, offline wheel4assets, baseline21/23 и approved preview SHA PASS.
+Browser synthetic1280×720: cancel/Escape/Tab/focus, failure→reload→sameID retry,
+root delete сохраняет22variants, открытый вариант21видимое фото/control118/rank18,
+last-entry delete→groups. BUSY/doubleclick — Node/HTTP. Приватные screenshots/checks
+внеGit. Runtime/ML/corpus/resources/network trace не проверены; профиль UNKNOWN.
+Закрыто31/57; общие unchecked строки и052–057 остаются. Новая задача счётчика не
+создана; пользовательская приёмка/оценка понятности UNKNOWN. Общий legacy suite
+не повторялся, прежнее отсутствие baseline helper сохраняется.
+
+
+Очистка того же продолжения: owned PostgreSQL/tmpfs/credentials удалены,
+synthetic UI-сервер остановлен и вкладка закрыта. После проверки отсутствия
+других работающих контейнеров Colima возвращена в исходное остановленное
+состояние без удаления VM-диска/volumes.31 отметка tasks и текущие проверки
+ссылок/таблиц/fences/конфликтных маркеров/diff-check подтверждены; старые записи
+журнала не переписывались.
+
+
+Продолжение той же задачи23октября: STANDARD, итоговая model-free сверка общих
+контрактов и053/054. Superpowers/TDD/ponytail; реально прочитан APoSD mini,
+commit893a88a6fce3a80c565bf39ac65021b43a8b2990, SHA manifest совпал; full не применялся.
+Решение: reuse immutable nail_contracts/Selection/Match/Ranking и defensive-copy
+snapshots без новых DTO-обёрток; пустой scaffold не создавался поверх рабочего кода.
+Новый11-case OpenAPI test проверяет все11 операций по независимой frozen схеме;
+jsonschema добавлен только в dev и установлен во временный каталог. Sharedvenv
+не менялась. Начальная ABI cache-ошибка не засчитана RED.5 поведенческих RED→GREEN:
+повторные scalar query и JSON text/plain/UTF-16 до acceptance. Новые пожелания,
+операции, ошибки, нормативные решения и scope не добавлялись.
+490relevantPASS/0SKIP (320stand +125regressions +45Node),47SQL/14process; Ruff48,
+format/offlinewheel4assets/source21/23/approvedpreviewSHA PASS. Один read-only
+reviewer PASS0/0/0; его86/10 перекрывающихся unit PASS не прибавлены к490.
+Карта48Gherkin проверена по исходным заголовкам/реальным test nodes; actualBDD
+не запускался, realcorpus checksums/ML/resources/empty-assignment replay не
+выданы за подтверждённые. README/quickstart start/stop и список UNKNOWN для052
+подготовлены без исполнения realкоманды. Закрыто53/57;052/055/056/057 открыты.
+Новая задача счётчика не создана; пользовательская приёмка/оценка понятности UNKNOWN.
+
+
+Очистка текущего продолжения23октября подтверждена: owned временный PostgreSQL,
+tmpfs и credentials удалены; других работающих контейнеров не было. Colima
+возвращена в исходное остановленное состояние без удаления VM-диска/volumes.
+Проверены187 актуальных локальных ссылок,48 заголовков/test nodes,53 отметки
+задач, таблицы/fences/маркеры и diff-check. Shared .venv не менялась; временный
+каталог test-only jsonschema сохранён для повторяемости. Real runtime не запускался.
+
+
+Продолжение той же задачи23октября: владелец выбрал подготовку нового private
+окружения; STANDARD, без запуска БД/миграции/ML. Superpowers/TDD и ponytail;
+дополнительные книжные наборы не подключались. Private modes700/600, отдельная
+Python3.12.14/35base distributions, новые target/password/Compose и94-file code
+inventory подготовлены внеGit. Оригинальная venv не менялась. pipcheck/Composequiet/
+hashes/profileSHA/failclosed-beforeSQL-child PASS. Контейнер/volume/grant не созданы.
+Выявлен packaging-дефект httpx dev-only: stdlib unittest в base-only install
+FAILED→перенос runtime dependency→PASS безpytest/SDK. Связанные20PASS/1SQLskip,
+Ruff/format/diffcheck; независимоеreview PASS0/0/0. Полный490 — предыдущий
+снимок, после packagingfix не повторялся. Новые пожелания и runtimeнормы не
+добавлены; RAM16GiB — факт hardware, не модельный бюджет.052частична,53/57;
+реальные model/corpus/profile/limits и055/056/057 открыты. Новая запись счётчика
+не создана; пользовательская приёмка и оценка понятности UNKNOWN.
+
+
+Продолжение той же задачи23октября по «Разрешаю»: STANDARD, новый dedicated
+PostgreSQL и metadata bindings. Первый инструментальный review timeout не
+исполнил операцию; разрешённый повтор successful. Проверены labels/image/port/
+mount и exactdatabase/user+emptytarget до DDL; legacy/workDB не затрагивались.
+ПолнаяAlembic0001–0011,42total/9stand empty,metadata schema/checks/FKs/uniqueactive
+и synthetic write/read/rollback PASS. БДhealthy/volumepersistent оставлены.
+Новый base-only graph smoke FAIL→pgvector runtime declaration→2unittestPASS;
+related24PASS/2SQLskip, review0/0/0. SQL proof отдельноисполнитель, не reviewer.
+37base distributions, sharedvenv не менялась.3modelmanifest identity и frozen
+index+ledgerSHA привязаны metadata-only,22parts/674/542; weights/shard bodies/
+replay/ML не читались/не выполнялись. Existing localizer maps missing runtime_profile,
+новые limits не придуманы, старые approvals не использованы.052partial/53of57.
+Дополнительные книжные наборы не подключались; Superpowers/TDD/ponytail.
+Новые пожелания и нормативные решения не вводились. Новая задача счётчика не
+создана; пользовательская приёмка/оценка понятности UNKNOWN.490 остаётся прежним
+полным relevant снимком, не текущим повторным all-suite результатом.
+
+
+Продолжение той же задачи23октября: SDK установлены в privatevenv (104
+distributions), exact версии/VCS закреплены, pipcheck/offline imports PASS.
+Модели не создавались, веса/корпус/MPS/ML не проверялись. STANDARD, прежний scope.
+TDD lock172505bytes FAIL→отдельный1MiB cap→PASS;64KiB прочих control сохранены.
+Related32PASS/1SQLskip, review0/0/0 с2PASS, Ruff/format/diffcheck PASS.
+Code inventory обновлён;052partial/53of57,055/056/057 открыты. Superpowers/TDD/
+ponytail; новые нормативные решения и пожелания не вводились. Новая запись
+счётчика не создана; пользовательская приёмка/оценка понятности UNKNOWN.
+
+
+Продолжение той же задачи23октября: STANDARD, подготовка профиля052 завершена
+(54/57), все bindings/streaming checksums и no-grant отказ проверены.6654 private
+image copies/SHA read-back,542 originals/inputSHA PASS. Resource limits — только
+предложение из исторического bounded package; owner grant/055/056/057 отсутствуют.
+Дефекты legacy alias/image refs: RED→GREEN; review Major token collision→
+RED→GREEN→повторноеreview0/0/0,15catalog PASS,related47PASS/1SQLskip.
+APoSD mini, commit893a88a6fce3a80c565bf39ac65021b43a8b2990 — детали хранения
+refs локализованы в адаптере, проверены через его порт. Причинный эффект книг
+не измерялся. Superpowers/TDD/ponytail. Ошибка исполнителя: исходные exports
+читались целиком для схемы, включая vector fields; после исправления только
+metadata prefix/streaming SHA. Replay/ML не проводились; это не metadata-only
+чтение всей задачи. Не публиковались сырые данные и отчёты; один ранний KeyError
+раскрыл частный photo alias в tool traceback, затем установлена redacted
+диагностика; в документах alias не повторяется. Новых пожеланий/нормативных
+решений нет. Пользовательская приёмка и оценка понятности UNKNOWN; новая запись
+счётчика не создавалась. Ruff/format/diff-check PASS.
+
+
+Продолжение той же задачи23октября, FULL: ownerSRC-105 разрешил exactprofile
+и конечный пакет055→056.055PASS70orders/37940exactrows/ordinals/pins,26.35с;
+безML/SQL/network.055 закрыта,55/57.056первыйINITIAL FAILED доML: SB запрещал
+setuid/bin/ps, observerSTOP/PROCESS_TABLE/PermissionError. После stop SQLrecord
+FAILED/SAVED/cleanupCONFIRMED, worker/server gone, leasesPASS, grantrevoked.
+Ошибка исполнителя в probe teardown FileLease(mode.lock) отдельно исправлена;
+manual cleanup proof получен без повторногоINITIAL. Model-free SBисключение
+толькоps→observerOK, Python/child внешниеsocketsEPERM.19related unitPASS.
+Review runner:2Major/1Minor→Majorисправлены и повторноеreviewснялоих;
+последнийMinor раннегоPASS исправлен/self-check.3grant tests RED→GREEN.
+Reviewer не читал private artifacts, их проверил исполнитель. Нативная повторная
+попытка не выполнялась,056/057открыты. Superpowers/systematic-debugging/TDD/
+ponytail; дополнительные книжные наборы не применялись — sourceкод неизменен,
+исправлена только экспериментальная обвязка. Новых пожеланий/NFR/SLA нет.
+Новая запись счётчика не создавалась, приёмка/оценка понятности UNKNOWN.
+
+
+Продолжение той же задачи23октября, FULL, SRC-107/108: один разрешённый повтор
+INITIAL FAILED доML из-за duplicate src/inventory105vs104. HTTPread-back
+FAILED/SAVED/cleanupCONFIRMED; server/worker stop, leasesPASS, grantrevoked.
+Systematic-debugging→TDD regression RED→GREEN; worker path bootstrap исправлен
+без ослабления exact inventory.3unittest PASS;55related PASS/15SKIP, отдельно
+14process PASS; SQL не повторяли, исторический490 не складывается с ними.
+Review0Critical/0Major/0Minor, reviewer3unittest PASS. Новый94-file inventory:
+изменён только worker entry; новый profile SHA и model-free -I preflight PASS,
+SDK/ML не запускались.055 PASS/55of57;056/057 открыты, новый SHA owner pending,
+active TEMPLATE_NOT_RUNNABLE/grant absent. Superpowers/TDD/ponytail и APoSDmini
+(893a88a6fce3a80c565bf39ac65021b43a8b2990): bootstrap остаётся на внешней
+границе, домен/API не менялись; причинный эффект книг не измерялся.
+Новых пожеланий/лимитов нет; это исправление дефекта. Новая запись счётчика
+не создавалась. Пользовательская приёмка/оценка понятности UNKNOWN.
+
+Самопроверка продолжения: SHA нового профиля/no-grant, Markdown fences/markers,
+ссылки продолжения и git diff --check PASS; повторные3unittest/Ruff PASS.
+
+
+Продолжение той же задачи23октября, FULL SRC-109/110: точныйSHA dc4bd695…2c510,
+один INITIAL COMPLETED25.037с; затем один recalc COMPLETED9.847с, SQLобе
+OK/SAVED/cleanupCONFIRMED, HTTP14выдач542→541, исходникunchanged/history2.
+Первый runner FAILEDReadTimeout10с; SQLдоказалуспешныйINITIAL, continuation
+с ранее разрешённымHTTP330с прочиталего безPOSTINITIAL и выполнилтолькоrecalc.
+Observed RSS/MPSINITIAL1233420288/3886301184bytes, recalc484376576/0;
+это samplesодногоцикла, неSLA/стресс/качество. Poststatic/pins94 PASS;
+server/workers/leases/portcleanup иgrantrevoke PASS.056закрыта56of57;
+057/пользовательскаяприёмкаоткрыты, activeTEMPLATE_NOT_RUNNABLE.
+ReviewMajor: в preparer отсутствовала явная проверка oldprofile/inventorySHA;
+дополнительнаяread-onlyсверка rawSHA/canonicalcodeSHA/единственнойдельтыPASS,
+безповторногоML. Повторноеreviewожидается. Новыхпожеланий/лимитовнет,
+кодпродукта неизменён; применены Superpowers/systematic-debugging/verification.
+Новаязаписьсчётчиканесоздана; причинныйэффекткниг/оценкапонятностиUNKNOWN.
+
+Повторное независимоеreview Major сняло: PASS0Critical/0Major/0Minor.
+Reviewer проверил код/формулировки/синтаксис4скриптов/diff-check, runtime/БД/
+privateотчёты не проверял. Самопроверка continuation(noPOSTINITIAL/onePOSTrecalc),
+релевантныхссылок/fences/markers/IDs/tasks56of57/no-grant/consumedapproval PASS.
+3grant-harnessunittest PASS; широкие прежние suite не повторялись. При более
+широкой проверке журнала найдена старая относительная ссылка на project-resume
+в другом worktree; она вне текущей правки, без исправления и без заявления
+о целостности всех исторических ссылок журнала.
+
+
+Продолжение той же задачи24октября, FULL SRC-111/112: разрешён ручной UI60мин,
+однофото/одинrecalc, exactSHA/preexistinglimits. Проверены7refs/94codepins,
+выделенныйPostgreSQLhealthy; sourceкод/общаяvenvнеизменны. Launcher запускает
+прежнийPythonmainподтемжеOSsandbox, child-onlyprofile/grant, GET-onlyreadiness;
+самPOSTнеотправляет. Supervisorсdeadline24.10.2026 10:35МСК, finallystop/revoke/leasechecks.
+На момент запуска READY/status200/can_starttrue/corpus542/page200textHTML,
+automatedsubmissions0. Открытиеbrowserпанелизапрошено(queued), ссылкапередаётся
+владельцу. НикакогоMLагентом/новойпользовательскойприёмкипоканет.
+Review0Critical/0Major/1Minor: exit0приFAILED→nonzeroисправлен/self-check.
+3grantcleanupunittestPASS, ASTnoPOST/mutationsPASS, links/fences/IDs/diffcheckPASS.
+Deadlineещёнеистёк: cleanupпослезавершениянеобъявленPASS.057открыта;
+согласованнаяквотаоднофото/одинrecalcостаётсяограничениемручнойсессии,
+новаяserverquotaфункциянеписалась. Superpowers/ponytail/verification;
+новыхпожеланий/требований/лимитовнет, причинныйэффекткнигUNKNOWN.
+Новаязаписьсчётчиканесоздавалась; пользовательскаяприёмка/понятностьUNKNOWN.
+
+
+Уточнение той же задачи24октября10:40МСК, STANDARD: владелец сообщил об отключении.
+Read-onlyдиагностика подтвердила штатный SESSION_EXPIRED в10:35, не падение:
+STOPPED/errornull/serverstopped/workers[]/leasesfree/grantrevoked, процессы и
+8001отсутствуют. Перезапуск/ML/продление не выполнялись; состояние завершения
+сохранено в handoff/quickstart. Независимоеreviewэтойдиагностикинепроводилось.
+Systematic-debugging; новаязаписьсчётчиканесоздана. ИтогприёмкиUNKNOWN.
+
+
+Продолжение той же задачи24октября,FULLSRC-113/114: владелец«да»наещё60минут
+с прежнимилимитами; перваясессияSTOPPED/grantrevoked/leasesfreeпроверена.
+Повторноиспользованreviewedlauncher, тольконовыйout/approvalsource;3granttestsPASS.
+READY/GETstatus200/can_start/542, supervisor/serveralive, срокдо11:42МСК,
+автоматическихPOST0. Review0Critical/0Major/0Minor, код-only; runtimeпроверил
+исполнитель. НативныеSDK/MLагентомнезапускались, codepinsприложениянеизменны.
+Текущаясессияждётручныхдействий; еёбудущийcleanupнеобъявленPASS.057открыта.
+ПримененыSuperpowers/verification; новыхпожеланий/лимитовнет. Новаязапись
+счётчиканесоздана; приёмкавладельцем/понятностьUNKNOWN.
+
+
+Продолжение той же задачи24октября, STANDARD: владелец попросил локальныйкоммит.
+Scope — накопленная реализация стенда/документы/тесты в codex/local-test-stand;
+исходный checkout сохранён,057открыта. Fresh406pytestPASS/44SQLskip/3deselected
+плюс3private-IunittestPASS и45NodePASS, Ruffcheck/format57PASS/diffcheckPASS.
+В pytestвключены14fakeprocessprobes; ML/новыйSQLне запускались. Первые2прогона
+дали environmentfailure в shared-Iиз-за отсутствияpython_multipart; --ignore
+не исключил явно переданный файл. Проверка разделена через-k иprivateunittest,
+безизмененияисходников/ожиданий/общейvenv. Аудит104файлов≈2.47MB: никакихчастных
+assets/env/reports; единственныйsecretpattern — syntheticDSNtestfixture.
+94runtimecodepinsunchanged. НезависимоеreviewпередсамимGitcommitнепроводилось;
+ранее проведённые содержательныеreviewсохранены в прогрессе. Применённавык
+verification-before-completion. Push/merge/приёмканеавторизуютсякоммитом.
+Новаязаписьсчётчиканесоздана; пользовательскаяприёмка/понятностьUNKNOWN.
+
+При stagedcheckновыхфайлов найдены trailing spaces в SQLliteralмиграции0011,
+ранееuntrackedнепроверявшиесяgitdiff. Убраны только концевыепробелы;
+лексемыUPGRADE_SQLдо/послесовпадают. Миграция невходитв94pinnedsource,
+профиль/работающаясессиянеизменны. Stagedcheck повторён послеисправления.

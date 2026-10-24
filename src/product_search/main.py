@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import uvicorn
@@ -12,6 +13,10 @@ from product_search.web.app import create_app
 
 def build_application(settings: Settings):
     """Собирает web-приложение с локальными инфраструктурными адаптерами."""
+    if os.environ.get("MVP_MODE") == "stand":
+        from product_search.infrastructure.stand_composition import build_stand_application
+
+        return build_stand_application(settings)
     engine = create_database_engine(settings.database_url)
     image_storage = LocalTemporaryImageStorage(settings.data_dir / "temporary-queries")
     return create_app(lambda: database_is_available(engine), image_storage)

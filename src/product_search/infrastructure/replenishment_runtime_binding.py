@@ -175,6 +175,7 @@ class MacResourceObserver:
         owned_worker,
         command=None,
         clock=time.monotonic,
+        read_telemetry=None,
     ):
         import subprocess
 
@@ -185,6 +186,7 @@ class MacResourceObserver:
         ):
             raise ReplenishmentError("INVALID_PACKAGE")
         self.package, self.controller_pid = package, controller_pid
+        self.read_telemetry = read_telemetry or private_json
         self.owned_worker, self.command, self.clock = owned_worker, command or subprocess.run, clock
         import threading
 
@@ -253,7 +255,7 @@ class MacResourceObserver:
                     raise ValueError
                 rss += worker_rss
                 check = "TELEMETRY_READ"
-                telemetry = private_json(telemetry_path, atomic_snapshot=True)
+                telemetry = self.read_telemetry(telemetry_path, atomic_snapshot=True)
                 check = "TELEMETRY_IDENTITY"
                 observed = telemetry["observed_at"]
                 mps = telemetry["mps_bytes"]

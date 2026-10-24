@@ -1,0 +1,73 @@
+{
+  "status": "TEMPLATE_NOT_RUNNABLE",
+  "note": "null означает UNKNOWN. Шаблон отклоняется loader; для запуска нужны CONFIGURED, все bindings/pins/limits и отдельное утверждение точного SHA профиля.",
+  "models": [
+    {
+      "model_key": "openclip_b32",
+      "revision": "1a25a446712ba5ee05982a381eed697ef9b435cf",
+      "manifest_sha256": "7daa2142c71b4c9b0ec0555361845dc78fbb0dbce6bed64ca784ae853404d67d",
+      "dimension": 512
+    },
+    {
+      "model_key": "dinov2_b14",
+      "revision": "f9e44c814b77203eaa57a6bdbbd535f21ede1415",
+      "manifest_sha256": "ecb704699963bfe8bb17f8defd3792daa26cf0da822032b796f6f5a40d606783",
+      "dimension": 768
+    },
+    {
+      "model_key": "siglip2_b16_224",
+      "revision": "75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2",
+      "manifest_sha256": "45f047affe3c7c58e6789db142ae73b40096a0207f1417e3f976d3a9d15969e9",
+      "dimension": 768
+    }
+  ],
+  "device": "mps",
+  "execution_package": {
+    "schema_version": 1,
+    "scope": "START",
+    "input_set_sha": null,
+    "semantic_profile_sha": null,
+    "code_sha": null,
+    "model_sha": null,
+    "runtime_sha": null,
+    "claims_sha": null,
+    "overall_seconds": null,
+    "http_seconds": null,
+    "db_seconds": null,
+    "stop_grace_seconds": null,
+    "kill_wait_seconds": null,
+    "cleanup_reserve_seconds": null,
+    "max_wire_bytes": null,
+    "max_vector_bytes": null,
+    "rss_ceiling_bytes": null,
+    "mps_ceiling_bytes": null,
+    "observation_max_age_seconds": null,
+    "max_source_bytes": 20971520,
+    "max_pixels": 2359296,
+    "max_regions": 10,
+    "max_admissions": 1
+  },
+  "bindings": {
+    "model_root": null,
+    "corpus_manifest_ref": null,
+    "processing_snapshot_ref": null,
+    "localization_runtime_ref": null,
+    "shared_runtime_root": null,
+    "stand_artifact_root": null,
+    "database_target_ref": null,
+    "corpus_assets_root": null,
+    "code_inventory_ref": null,
+    "runtime_environment_ref": null,
+    "claims_ref": null
+  },
+  "ceilings": {
+    "max_source_bytes": 20971520,
+    "max_pixels": 2359296,
+    "max_regions": 10,
+    "max_wire_bytes": null,
+    "max_vector_bytes": null,
+    "max_admissions": 1,
+    "rss_ceiling_bytes": null,
+    "mps_ceiling_bytes": null
+  }
+}

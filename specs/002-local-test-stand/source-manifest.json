@@ -1,0 +1,109 @@
+{
+  "date": "2026-10-21",
+  "status": "DRAFT",
+  "checkout_branch": "codex/upload-optimiz",
+  "head": "806722654a48ceac9804b95652d1cdbcf27e67f9",
+  "note": "Hashes текущих файлов, включая незакоммиченные правки, не approval. Приватные данные не копировались.",
+  "sources": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "344ebebbf84cbe0f69d41617d1650f4574a5e6bd01b66fcce2333926370cb190"
+    },
+    {
+      "path": "docs/analysis/governance.md",
+      "sha256": "b01f55abeb6939bcdbd4f64e0a55b953d60913454bda8b8a455c727aa1335ed3"
+    },
+    {
+      "path": "docs/development-method.md",
+      "sha256": "71e646a3e03e80a13437ff226f006d29289ba57acaf13edbc88b6b3c08d990ca"
+    },
+    {
+      "path": "specs/corpus-optimization/local-test-stand-requirements.md",
+      "sha256": "de30d6ca9ae34edca502247fa5c84ed55369db136fe42127e965b7cdce64e91b"
+    },
+    {
+      "path": "specs/corpus-optimization/local-test-stand-api-examples.md",
+      "sha256": "62dece733390c385ea64ebaf96bd5b533aacf9eb5d5a19a115ca739f3d58b1ed"
+    },
+    {
+      "path": "specs/corpus-optimization/local-test-stand-data-model.md",
+      "sha256": "8db4fb6c19ae2ceda8a92414d1cc2ff9ba73bce7bfa1c00f5471ce03812a62a3"
+    },
+    {
+      "path": "specs/corpus-optimization/local-test-stand-data-model.dbml",
+      "sha256": "484f6cb622983ca841aa4eb115639aa2a409a371b2a724fbea322ca38384b0b5"
+    },
+    {
+      "path": "specs/corpus-optimization/local-test-stand-hld.md",
+      "sha256": "958398da7592f65da6a664c317c761b194007e0acb799f646f056ab817af1fb7"
+    },
+    {
+      "path": "specs/corpus-optimization/local-test-stand-mockup.md",
+      "sha256": "fcb675436cf68ec1b47737a9f15708b3b6bf2d146ab0cef410d5685f9d0283e5"
+    },
+    {
+      "path": "docs/analysis/07-data-requirements.md",
+      "sha256": "6c95501186ff7e4dfa2ded71eec853523b6217c06ed626254ee592468b71cd04"
+    },
+    {
+      "path": "docs/analysis/08-non-functional-requirements.md",
+      "sha256": "78a418a18a61b50ff916843456de80e3bc93f39410ed53775651e4a47a428b77"
+    },
+    {
+      "path": "docs/analysis/09-acceptance-criteria-and-traceability.md",
+      "sha256": "8e11f66f7a60fc7d90b6d52722ad1a724578f007ff22c1c8dd683e9a362a6a52"
+    },
+    {
+      "path": "specs/corpus-optimization/unified-674-corpus-report.md",
+      "sha256": "09ca0639cbdf31f96022ede9787c42b0355d53e04638d94c68c5d097af813d70"
+    },
+    {
+      "path": "specs/corpus-optimization/replay-five-542-report.md",
+      "sha256": "c8890fd2ae792e1fac37e85556577d769b637fa914a7afdcf343b6796c54fbb5"
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "6fdf260b5ccaff3d68079611ad1773eb533e03c1cb97bf418bf1fe2a35d5946a"
+    },
+    {
+      "path": "src/product_search/search/nail_ports.py",
+      "sha256": "f5a42e2829433a95c3ed85b74b1a0d5d54c332d3c454c450f0e53831d245d6ad"
+    },
+    {
+      "path": "src/product_search/search/replenishment_ports.py",
+      "sha256": "86097fc633f41933581398d01cbe3904ae6a71b7c1211884853f03c921e75f16"
+    },
+    {
+      "path": "src/product_search/search/nail_matching.py",
+      "sha256": "62f18a3cb034eafcfde656d71dd7c243d705fcd9ea60bf3d72411d0e18349c48"
+    },
+    {
+      "path": "src/product_search/search/nail_service.py",
+      "sha256": "8407dc1b2574c600190f9d8e7aac2631c0e56c3f22a5e1d1133c9b292f634803"
+    },
+    {
+      "path": "src/product_search/infrastructure/nail_native_bindings.py",
+      "sha256": "6f20923a4ba5cdc33e4f228f97cd32723437d68f9c6dbfd611fcb066a380949a"
+    },
+    {
+      "path": "src/product_search/web/app.py",
+      "sha256": "b862ed56e653cfc392a6ac08c78876100194f2a9e777021cf9dd15ea7c1cbb3c"
+    },
+    {
+      "path": "src/product_search/main.py",
+      "sha256": "a8186988988edeb3940298dc58fa2170b667853b7f15da32be4d1ce5cee9b727"
+    },
+    {
+      "path": ".specify/memory/constitution.md",
+      "sha256": "ce7549540fa45543cca797a150201d868e64495fdff39dc38246fb17bd4024b3"
+    }
+  ],
+  "visual_reference": {
+    "locator": "file:///Users/v.pribylovskiy/.codex/visualizations/2026/10/17/01a148b9-3a14-7220-b591-43659e2f9b8c/local-search-mockup/preview.html",
+    "bytes": 1042753,
+    "sha256": "e597bf4bc8c7cd868fc132312deea8d47def67035e4bd59d1d76c580edbad040",
+    "iframe_sha256": "e9c321c386e2d75dc5c81b95c76731725ada61d304a32bb4b8aa9c1c2345d4ab",
+    "inspection": "DOM/CSS, no screenshot/click QA this task",
+    "copied_to_repository": false
+  }
+}

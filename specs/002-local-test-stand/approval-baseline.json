@@ -1,0 +1,176 @@
+{
+  "date": "2026-10-21",
+  "source": "SRC-102",
+  "status": "APPROVED_BY_OWNER",
+  "note": "Hashes согласованного пакета до внесения записи об утверждении. Последующие изменения статуса отделены от изменения содержания. Общепроектные источники фиксируются как зависимости, не утверждаются заново.",
+  "files": [
+    {
+      "path": ".specify/memory/constitution.md",
+      "sha256": "ce7549540fa45543cca797a150201d868e64495fdff39dc38246fb17bd4024b3"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "344ebebbf84cbe0f69d41617d1650f4574a5e6bd01b66fcce2333926370cb190"
+    },
+    {
+      "path": "docs/analysis/07-data-requirements.md",
+      "sha256": "6c95501186ff7e4dfa2ded71eec853523b6217c06ed626254ee592468b71cd04"
+    },
+    {
+      "path": "docs/analysis/08-non-functional-requirements.md",
+      "sha256": "78a418a18a61b50ff916843456de80e3bc93f39410ed53775651e4a47a428b77"
+    },
+    {
+      "path": "docs/analysis/09-acceptance-criteria-and-traceability.md",
+      "sha256": "8e11f66f7a60fc7d90b6d52722ad1a724578f007ff22c1c8dd683e9a362a6a52"
+    },
+    {
+      "path": "docs/analysis/governance.md",
+      "sha256": "b01f55abeb6939bcdbd4f64e0a55b953d60913454bda8b8a455c727aa1335ed3"
+    },
+    {
+      "path": "docs/development-method.md",
+      "sha256": "71e646a3e03e80a13437ff226f006d29289ba57acaf13edbc88b6b3c08d990ca"
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "6fdf260b5ccaff3d68079611ad1773eb533e03c1cb97bf418bf1fe2a35d5946a"
+    },
+    {
+      "path": "specs/002-local-test-stand/README.md",
+      "sha256": "1bab86f29c599e08cb66cb582c33cfcc646f3661946ba44359d9d78758eccf71"
+    },
+    {
+      "path": "specs/002-local-test-stand/checklists/contracts.md",
+      "sha256": "e67d3483278b613c4b14d880d50513a776dd1917f59af949f35a0012423ad4a9"
+    },
+    {
+      "path": "specs/002-local-test-stand/checklists/requirements.md",
+      "sha256": "a59f227d93d768665f6a16a2c001f4e6a793bdeb11fb9c114c88aba6c0fb7dd9"
+    },
+    {
+      "path": "specs/002-local-test-stand/contracts/application.md",
+      "sha256": "c2ec1f48091d450bc3084e782460fc2a5546fe5896467334efa9606376e960b4"
+    },
+    {
+      "path": "specs/002-local-test-stand/contracts/http.md",
+      "sha256": "8259971c7973d771a9e377882a99b4c4e30393491576a8f4690d0a26cea89850"
+    },
+    {
+      "path": "specs/002-local-test-stand/contracts/lifecycle.md",
+      "sha256": "500b0be16b299e30c2f66a9fd781f7c1f0277fda5493eae6c9b3525052837e73"
+    },
+    {
+      "path": "specs/002-local-test-stand/contracts/openapi.json",
+      "sha256": "c939c315dccd794d2f285387e906cf6d41a48c754c6830e428e8ced4ee1f25dc"
+    },
+    {
+      "path": "specs/002-local-test-stand/contracts/ui.md",
+      "sha256": "8601dc105d30c71c18733e30d967916f7ff0f854973b5235e902e0a25466aec9"
+    },
+    {
+      "path": "specs/002-local-test-stand/coverage.md",
+      "sha256": "9627070076ec056fad336bd3735f4041369dda793e7b789790140b5662c33e71"
+    },
+    {
+      "path": "specs/002-local-test-stand/data-model.md",
+      "sha256": "1fdeb038489a7880cbf287498b9afded97726122ddf3d8e9ef58190a2b818491"
+    },
+    {
+      "path": "specs/002-local-test-stand/plan.md",
+      "sha256": "a128fd28a035ebcdeb1b45fe99d3b8ced9af1566708ac85e5b51abd82333fc60"
+    },
+    {
+      "path": "specs/002-local-test-stand/quickstart.md",
+      "sha256": "83c653935bb15fe310d6402f0ad60fefabefeb6c2ae2d228e03b34da6c7d97be"
+    },
+    {
+      "path": "specs/002-local-test-stand/research.md",
+      "sha256": "48f4cf1e9e9c116f69895a0252a6920033c31150235749d0a961325f75bfdff7"
+    },
+    {
+      "path": "specs/002-local-test-stand/source-manifest.json",
+      "sha256": "49fafdaea416bbacd5517a7ea350b10d3f76c18bb14704782acf0ef940c97a51"
+    },
+    {
+      "path": "specs/002-local-test-stand/spec.md",
+      "sha256": "405494bde0f4e74409482c1cb9431573dae18bd45583445d678012bb886ff0a9"
+    },
+    {
+      "path": "specs/002-local-test-stand/task-map.json",
+      "sha256": "54c93c7d285318af0bf2305b6961b39befdfe5eb73c98cb8017ae901067a452a"
+    },
+    {
+      "path": "specs/002-local-test-stand/tasks.md",
+      "sha256": "96891644555f304adb11d9545ae281957baacdf39fbdc03e01294a9868359fc8"
+    },
+    {
+      "path": "specs/corpus-optimization/local-test-stand-api-examples.md",
+      "sha256": "62dece733390c385ea64ebaf96bd5b533aacf9eb5d5a19a115ca739f3d58b1ed"
+    },
+    {
+      "path": "specs/corpus-optimization/local-test-stand-data-model.dbml",
+      "sha256": "484f6cb622983ca841aa4eb115639aa2a409a371b2a724fbea322ca38384b0b5"
+    },
+    {
+      "path": "specs/corpus-optimization/local-test-stand-data-model.md",
+      "sha256": "8db4fb6c19ae2ceda8a92414d1cc2ff9ba73bce7bfa1c00f5471ce03812a62a3"
+    },
+    {
+      "path": "specs/corpus-optimization/local-test-stand-hld.md",
+      "sha256": "958398da7592f65da6a664c317c761b194007e0acb799f646f056ab817af1fb7"
+    },
+    {
+      "path": "specs/corpus-optimization/local-test-stand-mockup.md",
+      "sha256": "fcb675436cf68ec1b47737a9f15708b3b6bf2d146ab0cef410d5685f9d0283e5"
+    },
+    {
+      "path": "specs/corpus-optimization/local-test-stand-requirements.md",
+      "sha256": "de30d6ca9ae34edca502247fa5c84ed55369db136fe42127e965b7cdce64e91b"
+    },
+    {
+      "path": "specs/corpus-optimization/replay-five-542-report.md",
+      "sha256": "c8890fd2ae792e1fac37e85556577d769b637fa914a7afdcf343b6796c54fbb5"
+    },
+    {
+      "path": "specs/corpus-optimization/unified-674-corpus-report.md",
+      "sha256": "09ca0639cbdf31f96022ede9787c42b0355d53e04638d94c68c5d097af813d70"
+    },
+    {
+      "path": "src/product_search/infrastructure/nail_native_bindings.py",
+      "sha256": "6f20923a4ba5cdc33e4f228f97cd32723437d68f9c6dbfd611fcb066a380949a"
+    },
+    {
+      "path": "src/product_search/main.py",
+      "sha256": "a8186988988edeb3940298dc58fa2170b667853b7f15da32be4d1ce5cee9b727"
+    },
+    {
+      "path": "src/product_search/search/nail_matching.py",
+      "sha256": "62f18a3cb034eafcfde656d71dd7c243d705fcd9ea60bf3d72411d0e18349c48"
+    },
+    {
+      "path": "src/product_search/search/nail_ports.py",
+      "sha256": "f5a42e2829433a95c3ed85b74b1a0d5d54c332d3c454c450f0e53831d245d6ad"
+    },
+    {
+      "path": "src/product_search/search/nail_service.py",
+      "sha256": "8407dc1b2574c600190f9d8e7aac2631c0e56c3f22a5e1d1133c9b292f634803"
+    },
+    {
+      "path": "src/product_search/search/replenishment_ports.py",
+      "sha256": "86097fc633f41933581398d01cbe3904ae6a71b7c1211884853f03c921e75f16"
+    },
+    {
+      "path": "src/product_search/web/app.py",
+      "sha256": "b862ed56e653cfc392a6ac08c78876100194f2a9e777021cf9dd15ea7c1cbb3c"
+    }
+  ],
+  "visual_reference": {
+    "locator": "file:///Users/v.pribylovskiy/.codex/visualizations/2026/10/17/01a148b9-3a14-7220-b591-43659e2f9b8c/local-search-mockup/preview.html",
+    "bytes": 1042753,
+    "sha256": "e597bf4bc8c7cd868fc132312deea8d47def67035e4bd59d1d76c580edbad040",
+    "iframe_sha256": "e9c321c386e2d75dc5c81b95c76731725ada61d304a32bb4b8aa9c1c2345d4ab",
+    "inspection": "DOM/CSS, no screenshot/click QA this task",
+    "copied_to_repository": false
+  }
+}

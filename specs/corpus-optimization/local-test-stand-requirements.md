@@ -43,6 +43,9 @@ VARIANT, NEW и вероятностный порог автоматически
 | Детальная логическая модель данных | [Сущности, связи, атрибуты и жизненный цикл](local-test-stand-data-model.md) — DRAFT |
 | Локальный доступ, ресурсные и качественные ограничения | [ART-08, дополнение локального стенда](../../docs/analysis/08-non-functional-requirements.md#локальный-тестовый-стенд--ограничения-draft) |
 | Критерии и ожидаемые свидетельства | [ART-09, дополнение локального стенда](../../docs/analysis/09-acceptance-criteria-and-traceability.md#локальный-тестовый-стенд--приёмка-draft) |
+| Проект API и проверки HTTP | [Примеры API и Gherkin](local-test-stand-api-examples.md) — DRAFT |
+| Состояния экранов | [Макет и карта состояний v0.3](local-test-stand-mockup.md) — HTML-макет покрывает часть состояний |
+| Устройство стенда | [HLD v0.2](local-test-stand-hld.md) — DRAFT / OWNER_REVIEW_PENDING |
 | Фактический готовый корпус | [Отчёт674](unified-674-corpus-report.md) |
 | Контрольные результаты пяти запросов | [Повтор542](replay-five-542-report.md) |
 
