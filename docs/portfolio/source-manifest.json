@@ -1,0 +1,86 @@
+{
+  "date": "2026-10-27",
+  "stand_commit": "ef81ebc00d327840bbf53b8086bae6c02eb1af2e",
+  "files": [
+    {
+      "path": "docs/analysis/01-vision-and-scope.md",
+      "sha256": "1b83b407bab2169dfc3f6cb9596b81272a28cfde4a31a911be06704ad26fe1ed"
+    },
+    {
+      "path": "docs/analysis/05-business-rules.md",
+      "sha256": "979c67e880f9a0acd3762b48b4e244f6d4592662069364f0d89c95f5385b5c2f"
+    },
+    {
+      "path": "specs/corpus-optimization/functional-requirements.md",
+      "sha256": "bb0b046bb438feba5f7d8e48efa127d579bf48a0f2bd8ee409c608228e6481ec"
+    },
+    {
+      "path": "specs/corpus-optimization/local-test-stand-requirements.md",
+      "sha256": "de30d6ca9ae34edca502247fa5c84ed55369db136fe42127e965b7cdce64e91b"
+    },
+    {
+      "path": "specs/001-corpus-replenishment/contracts/catalog.md",
+      "sha256": "f17fdf086db1fd7b3ea688182b2e3e001ee43a143198de538bcbd0603eecd287"
+    },
+    {
+      "path": "specs/001-corpus-replenishment/contracts/cli.md",
+      "sha256": "fa088d2e2f86c95cef91c6beb8849c296af57d84010062f103dd6b469d5da928"
+    },
+    {
+      "path": "specs/002-local-test-stand/approval.md",
+      "sha256": "d5e305877aa889d0427aea138a2a5d40080c41703a468bc8dbe23e41a6634eba"
+    },
+    {
+      "path": "specs/002-local-test-stand/contracts/http.md",
+      "sha256": "8259971c7973d771a9e377882a99b4c4e30393491576a8f4690d0a26cea89850"
+    },
+    {
+      "path": "specs/002-local-test-stand/contracts/lifecycle.md",
+      "sha256": "500b0be16b299e30c2f66a9fd781f7c1f0277fda5493eae6c9b3525052837e73"
+    },
+    {
+      "path": "specs/002-local-test-stand/contracts/openapi.json",
+      "sha256": "c939c315dccd794d2f285387e906cf6d41a48c754c6830e428e8ced4ee1f25dc"
+    },
+    {
+      "path": "specs/002-local-test-stand/data-model.md",
+      "sha256": "1fdeb038489a7880cbf287498b9afded97726122ddf3d8e9ef58190a2b818491"
+    },
+    {
+      "path": "specs/002-local-test-stand/implementation-progress.md",
+      "sha256": "49426ae815a40d56676c737cfdcd9cd3993db26d53477d319cdf7961d41c7aa6"
+    },
+    {
+      "path": "specs/002-local-test-stand/acceptance-evidence.md",
+      "sha256": "d8bae38878d71dbf58f97d41f77ab7fe6ed908c3103593f79ecb010d143bd511"
+    },
+    {
+      "path": "specs/002-local-test-stand/quickstart.md",
+      "sha256": "d2d2561fe4af8af51bc84d4211780ae3d71e7bee0f9f00c994717879d323d596"
+    },
+    {
+      "path": "src/product_search/search/stand_contracts.py",
+      "sha256": "897e34f09f4d5d7782259a5a4a1ec78ce9985611776ed055174f6664b8834673"
+    },
+    {
+      "path": "src/product_search/search/stand_ranking.py",
+      "sha256": "e58c39778387af8a89f06db9de7ecb3ca0f1e506d918176423da6e6c3f2c1d11"
+    },
+    {
+      "path": "src/product_search/search/stand_application.py",
+      "sha256": "e4f7b4612bc414f6d5cfdcf53be9247327f85f2950f06c333f1f63527d64734b"
+    },
+    {
+      "path": "src/product_search/web/stand_api.py",
+      "sha256": "3fd1d06e13b26acc1aae71213d78f9984669bc3875ac2517c3e77dcfb5d299fe"
+    },
+    {
+      "path": "src/product_search/infrastructure/stand_composition.py",
+      "sha256": "02b75bd6ce9477f1abcfe1600c8f84a195f708dbb2a04dd19972670fcbb91ca5"
+    },
+    {
+      "path": "migrations/versions/local_test_stand_v1.py",
+      "sha256": "7ec80a623687d95592077a8a7ec90a899d0b253f96108887491a35eb83df7061"
+    }
+  ]
+}

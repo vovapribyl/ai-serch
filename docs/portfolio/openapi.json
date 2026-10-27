@@ -1,0 +1,2510 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Локальный тестовый стенд",
+    "version": "0.1.0-draft",
+    "description": "Проект контракта по API v0.2. Не работающие endpoints; owner approval pending. Ограничения межполей — http.md/application.md/lifecycle.md."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8000",
+      "description": "Условный локальный порт"
+    }
+  ],
+  "paths": {
+    "/api/status": {
+      "get": {
+        "operationId": "getStandStatus",
+        "tags": [
+          "status"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ответ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "503": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/photo_check": {
+      "post": {
+        "operationId": "createPhotoCheck",
+        "tags": [
+          "UC-012"
+        ],
+        "responses": {
+          "202": {
+            "description": "Принята новая либо повторная активная команда",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Accepted"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              },
+              "Location": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Повтор завершённой команды возвращает прежний ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Accepted"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "400": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "409": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "413": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "415": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "422": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "500": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "503": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "photo": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "expected_source_row": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "photo"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "listPhotoChecks",
+        "tags": [
+          "UC-014"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ответ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/GroupPage"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GroupEntriesPage"
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "404": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "422": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "500": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "root_photo_check_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ]
+      }
+    },
+    "/api/photo_check/{id}": {
+      "get": {
+        "operationId": "getPhotoCheck",
+        "tags": [
+          "UC-014"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ответ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Check"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "404": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "500": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "deletePhotoCheck",
+        "tags": [
+          "UC-015"
+        ],
+        "responses": {
+          "204": {
+            "description": "Удаление завершено; тела/Content-Type нет",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "409": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "500": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ]
+      }
+    },
+    "/api/photo_check/{id}/results": {
+      "get": {
+        "operationId": "getResults",
+        "tags": [
+          "UC-012"
+        ],
+        "responses": {
+          "200": {
+            "description": "Полный/частичный проверенный результат; сохранение отдельно",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Results"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "404": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "409": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "422": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "500": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "combination",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Combination"
+            }
+          }
+        ]
+      }
+    },
+    "/api/photo_check/{id}/candidates/{candidate_id}": {
+      "get": {
+        "operationId": "getCandidate",
+        "tags": [
+          "UC-012"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ответ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Candidate"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "404": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "409": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "422": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "500": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "candidate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "combination",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Combination"
+            }
+          }
+        ]
+      }
+    },
+    "/api/photo_check/{id}/assets/{asset_id}": {
+      "get": {
+        "operationId": "getAsset",
+        "tags": [
+          "UC-014"
+        ],
+        "responses": {
+          "200": {
+            "description": "Только связанный с проверкой разрешённый файл; MIME фактический",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "500": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ]
+      }
+    },
+    "/api/photo_check/{id}/mask-selection": {
+      "get": {
+        "operationId": "getMaskSelection",
+        "tags": [
+          "UC-013"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ответ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaskSelection"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "404": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "409": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "500": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ]
+      }
+    },
+    "/api/photo_check/{id}/recalculate": {
+      "post": {
+        "operationId": "recalculatePhotoCheck",
+        "tags": [
+          "UC-013"
+        ],
+        "responses": {
+          "202": {
+            "description": "Выбор сохранён, вариант принят",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Accepted"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              },
+              "Location": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Повтор ранее завершённой команды",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Accepted"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "404": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "409": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "422": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "500": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          },
+          "503": {
+            "description": "Отказ; точные коды — contracts/http.md и исходный API",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "no-store"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Recalculate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "health",
+        "tags": [
+          "health"
+        ],
+        "responses": {
+          "200": {
+            "description": "Ответ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Ответ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegacyHealthError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Combination": {
+        "type": "string",
+        "enum": [
+          "openclip",
+          "dinov2",
+          "siglip2",
+          "openclip_dinov2",
+          "openclip_siglip2",
+          "dinov2_siglip2",
+          "openclip_dinov2_siglip2"
+        ]
+      },
+      "Formula": {
+        "type": "string",
+        "enum": [
+          "all_query_regions",
+          "assigned_pairs"
+        ]
+      },
+      "State": {
+        "type": "string",
+        "enum": [
+          "QUEUED",
+          "RUNNING",
+          "COMPLETED",
+          "FAILED",
+          "INTERRUPTED"
+        ]
+      },
+      "Stage": {
+        "type": "string",
+        "enum": [
+          "WAITING",
+          "LOCALIZATION",
+          "EMBEDDING",
+          "RANKING",
+          "SAVING",
+          "FINISHED"
+        ]
+      },
+      "Outcome": {
+        "type": "string",
+        "enum": [
+          "OK",
+          "NO_NAILS",
+          "REGION_COUNT_LIMIT",
+          "TIMEOUT",
+          "RESOURCE_STOP",
+          "TECHNICAL_ERROR",
+          "RESTART_INTERRUPTED"
+        ]
+      },
+      "HistoryStatus": {
+        "type": "string",
+        "enum": [
+          "SAVED",
+          "PARTIAL",
+          "FAILED"
+        ]
+      },
+      "CleanupStatus": {
+        "type": "string",
+        "enum": [
+          "NOT_REQUIRED",
+          "NOT_STARTED",
+          "IN_PROGRESS",
+          "CONFIRMED",
+          "UNCONFIRMED"
+        ]
+      },
+      "ErrorData": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "details"
+        ],
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorData"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      },
+      "Accepted": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "INITIAL",
+              "MASK_RECALCULATION"
+            ]
+          },
+          "parent_photo_check_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "root_photo_check_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "state": {
+            "$ref": "#/components/schemas/State"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/Stage"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "parent_photo_check_id",
+          "root_photo_check_id",
+          "state",
+          "stage",
+          "created_at",
+          "status_url"
+        ],
+        "additionalProperties": false
+      },
+      "Status": {
+        "type": "object",
+        "properties": {
+          "ready": {
+            "type": "boolean"
+          },
+          "can_start": {
+            "type": "boolean"
+          },
+          "block_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "active_photo_check_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ui_locked": {
+            "type": "boolean"
+          },
+          "corpus": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ready_count": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "version",
+              "ready_count"
+            ],
+            "additionalProperties": false
+          },
+          "models_ready": {
+            "type": "boolean"
+          },
+          "cleanup_status": {
+            "$ref": "#/components/schemas/CleanupStatus"
+          }
+        },
+        "required": [
+          "ready",
+          "can_start",
+          "block_reason",
+          "active_photo_check_id",
+          "ui_locked",
+          "corpus",
+          "models_ready",
+          "cleanup_status"
+        ],
+        "additionalProperties": false
+      },
+      "HistoryItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "INITIAL",
+              "MASK_RECALCULATION"
+            ]
+          },
+          "parent_photo_check_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "root_photo_check_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "state": {
+            "$ref": "#/components/schemas/State"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Outcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expected_source_row_input": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "thumbnail_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "parent_photo_check_id",
+          "root_photo_check_id",
+          "created_at",
+          "state",
+          "outcome",
+          "expected_source_row_input",
+          "duration_ms",
+          "thumbnail_url"
+        ],
+        "additionalProperties": false
+      },
+      "Group": {
+        "type": "object",
+        "properties": {
+          "root_photo_check_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "root_deleted": {
+            "type": "boolean"
+          },
+          "check_count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "latest_created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "root_photo_check_id",
+          "root_deleted",
+          "check_count",
+          "latest_created_at"
+        ],
+        "additionalProperties": false
+      },
+      "GroupPage": {
+        "type": "object",
+        "properties": {
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Group"
+            }
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "groups",
+          "next_cursor"
+        ],
+        "additionalProperties": false
+      },
+      "GroupEntriesPage": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "type": "object",
+            "properties": {
+              "root_photo_check_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "root_deleted": {
+                "type": "boolean"
+              },
+              "check_count": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "root_photo_check_id",
+              "root_deleted",
+              "check_count"
+            ],
+            "additionalProperties": false
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryItem"
+            }
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "group",
+          "items",
+          "next_cursor"
+        ],
+        "additionalProperties": false
+      },
+      "Region": {
+        "type": "object",
+        "properties": {
+          "ordinal": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "mask_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "crop_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ordinal",
+          "enabled",
+          "mask_url",
+          "crop_url"
+        ],
+        "additionalProperties": false
+      },
+      "Query": {
+        "type": "object",
+        "properties": {
+          "original_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "regions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Region"
+            }
+          },
+          "completeness": {
+            "type": "string",
+            "enum": [
+              "COMPLETE",
+              "PARTIAL"
+            ]
+          }
+        },
+        "required": [
+          "original_url",
+          "regions",
+          "completeness"
+        ],
+        "additionalProperties": false
+      },
+      "ProcessingSnapshot": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fingerprint": {
+            "type": "string"
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "model_key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "revision": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "dimension": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "manifest_digest": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "model_key",
+                "revision",
+                "dimension",
+                "manifest_digest"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "decode_profile": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "localization_profile": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "crop_profile": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "matching_revision": {
+            "type": "string",
+            "minLength": 1
+          },
+          "formula_revisions": {
+            "type": "object",
+            "properties": {
+              "all_query_regions": {
+                "type": "string",
+                "minLength": 1
+              },
+              "assigned_pairs": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "all_query_regions",
+              "assigned_pairs"
+            ],
+            "additionalProperties": false
+          },
+          "tie_break": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "id",
+          "fingerprint",
+          "models",
+          "decode_profile",
+          "localization_profile",
+          "crop_profile",
+          "matching_revision",
+          "formula_revisions",
+          "tie_break"
+        ],
+        "additionalProperties": false
+      },
+      "Check": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "INITIAL",
+              "MASK_RECALCULATION"
+            ]
+          },
+          "parent_photo_check_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "root_photo_check_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "state": {
+            "$ref": "#/components/schemas/State"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/Stage"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Outcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "elapsed_ms": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cleanup_status": {
+            "$ref": "#/components/schemas/CleanupStatus"
+          },
+          "history_status": {
+            "$ref": "#/components/schemas/HistoryStatus"
+          },
+          "expected_source_row_input": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "corpus_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "query_representation_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "processing": {
+            "$ref": "#/components/schemas/ProcessingSnapshot"
+          },
+          "available_combinations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Combination"
+            },
+            "uniqueItems": true
+          },
+          "query": {
+            "$ref": "#/components/schemas/Query"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ErrorData"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "current_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "parent_photo_check_id",
+          "root_photo_check_id",
+          "state",
+          "stage",
+          "outcome",
+          "created_at",
+          "started_at",
+          "finished_at",
+          "elapsed_ms",
+          "duration_ms",
+          "cleanup_status",
+          "history_status",
+          "expected_source_row_input",
+          "corpus_version",
+          "query_representation_id",
+          "processing",
+          "available_combinations",
+          "query",
+          "error",
+          "current_model"
+        ],
+        "additionalProperties": false
+      },
+      "Expected": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_row": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "NOT_PROVIDED",
+              "INVALID",
+              "UNKNOWN",
+              "DEFERRED",
+              "NO_NAILS",
+              "READY",
+              "EXCLUDED_FROM_CHECK"
+            ]
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "input",
+          "source_row",
+          "status",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "RankedItem": {
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "candidate_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_row": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "score": {
+            "type": "number"
+          },
+          "photo_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "rank",
+          "candidate_id",
+          "source_row",
+          "score",
+          "photo_url"
+        ],
+        "additionalProperties": false
+      },
+      "Ranking": {
+        "type": "object",
+        "properties": {
+          "formula": {
+            "$ref": "#/components/schemas/Formula"
+          },
+          "expected_rank": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RankedItem"
+            },
+            "maxItems": 10
+          }
+        },
+        "required": [
+          "formula",
+          "expected_rank",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "MatchLink": {
+        "type": "object",
+        "properties": {
+          "candidate_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "catalog_photo_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "candidate_id",
+          "catalog_photo_id"
+        ],
+        "additionalProperties": false
+      },
+      "ResultBase": {
+        "type": "object",
+        "properties": {
+          "photo_check_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "combination": {
+            "$ref": "#/components/schemas/Combination"
+          },
+          "corpus_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Outcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "candidate_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expected": {
+            "$ref": "#/components/schemas/Expected"
+          },
+          "history_status": {
+            "$ref": "#/components/schemas/HistoryStatus"
+          },
+          "rankings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Ranking"
+            },
+            "maxItems": 2
+          },
+          "completeness": {
+            "type": "string",
+            "enum": [
+              "COMPLETE",
+              "PARTIAL"
+            ]
+          },
+          "ranking_status": {
+            "type": "string",
+            "enum": [
+              "COMPLETE",
+              "INSUFFICIENT_CANDIDATES",
+              "PARTIAL"
+            ]
+          },
+          "available_matches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MatchLink"
+            }
+          },
+          "missing_parts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "photo_check_id",
+          "combination",
+          "corpus_version",
+          "outcome",
+          "candidate_count",
+          "expected",
+          "history_status",
+          "rankings",
+          "completeness",
+          "ranking_status"
+        ],
+        "additionalProperties": false
+      },
+      "Pair": {
+        "type": "object",
+        "properties": {
+          "query_region": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "candidate_region": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "similarity": {
+            "type": "number"
+          },
+          "per_model_similarity": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "query_region",
+          "candidate_region",
+          "similarity",
+          "per_model_similarity"
+        ],
+        "additionalProperties": false
+      },
+      "Candidate": {
+        "type": "object",
+        "properties": {
+          "photo_check_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "candidate_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_row": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "catalog_photo_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "match_status": {
+            "type": "string",
+            "enum": [
+              "MATCHED",
+              "EXCLUDED"
+            ]
+          },
+          "combination": {
+            "$ref": "#/components/schemas/Combination"
+          },
+          "original_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "regions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Region"
+            }
+          },
+          "pairs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Pair"
+            }
+          },
+          "excluded_query_regions": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "uniqueItems": true
+          },
+          "excluded_candidate_regions": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "uniqueItems": true
+          },
+          "unmatched_query_regions": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "uniqueItems": true
+          },
+          "unmatched_candidate_regions": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "uniqueItems": true
+          },
+          "scores": {
+            "type": "object",
+            "properties": {
+              "all_query_regions": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "assigned_pairs": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "all_query_regions",
+              "assigned_pairs"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "photo_check_id",
+          "candidate_id",
+          "source_row",
+          "catalog_photo_id",
+          "match_status",
+          "combination",
+          "original_url",
+          "regions",
+          "pairs",
+          "excluded_query_regions",
+          "excluded_candidate_regions",
+          "unmatched_query_regions",
+          "unmatched_candidate_regions",
+          "scores"
+        ],
+        "additionalProperties": false
+      },
+      "CandidateOverride": {
+        "type": "object",
+        "properties": {
+          "catalog_photo_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "enabled_region_ordinals": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "catalog_photo_id",
+          "enabled_region_ordinals"
+        ],
+        "additionalProperties": false
+      },
+      "Recalculate": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "object",
+            "properties": {
+              "enabled_region_ordinals": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "enabled_region_ordinals"
+            ],
+            "additionalProperties": false
+          },
+          "candidate_overrides": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CandidateOverride"
+            }
+          }
+        },
+        "required": [
+          "query",
+          "candidate_overrides"
+        ],
+        "additionalProperties": false
+      },
+      "MaskSelection": {
+        "type": "object",
+        "properties": {
+          "photo_check_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "PHOTO_CHECK_ONLY"
+            ]
+          },
+          "corpus_version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "query": {
+            "type": "object",
+            "properties": {
+              "available_region_ordinals": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "uniqueItems": true
+              },
+              "enabled_region_ordinals": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "available_region_ordinals",
+              "enabled_region_ordinals"
+            ],
+            "additionalProperties": false
+          },
+          "candidate_overrides": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CandidateOverride"
+            }
+          }
+        },
+        "required": [
+          "photo_check_id",
+          "scope",
+          "corpus_version",
+          "query",
+          "candidate_overrides"
+        ],
+        "additionalProperties": false
+      },
+      "Health": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          },
+          "database": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "database"
+        ],
+        "additionalProperties": false
+      },
+      "LegacyHealthError": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "additionalProperties": false
+      },
+      "Results": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ResultBase"
+          },
+          {
+            "if": {
+              "properties": {
+                "completeness": {
+                  "const": "PARTIAL"
+                }
+              },
+              "required": [
+                "completeness"
+              ]
+            },
+            "then": {
+              "required": [
+                "available_matches",
+                "missing_parts"
+              ],
+              "properties": {
+                "ranking_status": {
+                  "const": "PARTIAL"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "rankings": {
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "ranking_status": {
+                  "type": "string",
+                  "enum": [
+                    "COMPLETE",
+                    "INSUFFICIENT_CANDIDATES"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
