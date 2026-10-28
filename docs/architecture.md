@@ -113,7 +113,7 @@ PostgreSQL используется для метаданных. Проверк�
 незавершённая проверка становится `INTERRUPTED`. При неизвестном владении процессом
 новый запуск блокируется; чужие процессы не завершаются.
 
-Источники: [HLD пополнения](../../specs/corpus-optimization/hld.md),
-[HLD стенда](../../specs/corpus-optimization/local-test-stand-hld.md),
-[lifecycle](../../specs/002-local-test-stand/contracts/lifecycle.md),
+Источники: [HLD пополнения](../specs/corpus-optimization/hld.md),
+[HLD стенда](../specs/corpus-optimization/local-test-stand-hld.md),
+[lifecycle](../specs/002-local-test-stand/contracts/lifecycle.md),
 [карта кода и версий](sources.md).

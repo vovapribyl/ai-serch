@@ -21,11 +21,11 @@
 
 | Требования / сценарий | Реализация и проверяемое свойство | Где искать evidence |
 |---|---|---|
-| UC-007, FR-020–071: стадии | Controller, repository, checkpoint artifacts; завершённые совместимые стадии сохраняются | [Спецификация](../../specs/001-corpus-replenishment/spec.md), [state adapter](../../specs/001-corpus-replenishment/state-adapter-report.md) |
-| UC-008: продолжение | Сверка checkpoint, reuse, отсутствие автоматического retry ERROR | [Resume](../../specs/001-corpus-replenishment/resume-recovery-report.md) |
-| UC-009: ручной повтор | Отдельное повторение фото и публикации | [Retry](../../specs/001-corpus-replenishment/retry-report.md) |
-| UC-010: публикация | Готовность редакции, новый snapshot, pointer и receipt | [Publication](../../specs/001-corpus-replenishment/publication-report.md) |
-| FR-090–101: вход и рейтинги | `stand_api`, `stand_ranking`; семь комбинаций, две формулы, полный порядок и контрольная позиция | Код и acceptance-evidence в `ef81ebc`; [плановое покрытие](../../specs/002-local-test-stand/coverage.md) |
+| UC-007, FR-020–071: стадии | Controller, repository, checkpoint artifacts; завершённые совместимые стадии сохраняются | [Спецификация](../specs/001-corpus-replenishment/spec.md), [state adapter](../specs/001-corpus-replenishment/state-adapter-report.md) |
+| UC-008: продолжение | Сверка checkpoint, reuse, отсутствие автоматического retry ERROR | [Resume](../specs/001-corpus-replenishment/resume-recovery-report.md) |
+| UC-009: ручной повтор | Отдельное повторение фото и публикации | [Retry](../specs/001-corpus-replenishment/retry-report.md) |
+| UC-010: публикация | Готовность редакции, новый snapshot, pointer и receipt | [Publication](../specs/001-corpus-replenishment/publication-report.md) |
+| FR-090–101: вход и рейтинги | `stand_api`, `stand_ranking`; семь комбинаций, две формулы, полный порядок и контрольная позиция | Код и acceptance-evidence в `ef81ebc`; [плановое покрытие](../specs/002-local-test-stand/coverage.md) |
 | FR-102–112: исполнение и история | `stand_application`, jobs, repository; состояния, сохранение, restart и guards | implementation-progress и acceptance-evidence в `ef81ebc` |
 | FR-113–117: выбор и варианты | `Selection`, пересчёт на сохранённых векторах, неизменность исходной проверки | Реальный цикл 056 и model-free сценарии в `ef81ebc` |
 | UC-015: независимое удаление | План очистки и учёт shared uses | Model-free/SQL evidence в `ef81ebc`; не доказательство всех реальных сбоев ФС |

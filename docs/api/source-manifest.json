@@ -1,0 +1,38 @@
+{
+  "date": "2026-10-27",
+  "baseline_commit": "ba1bca6ebbe04722f768ba62c70aa5ede8ac5a23",
+  "files": [
+    {
+      "path": "src/product_search/web/static/stand/api.js",
+      "sha256": "250ced6895319271f2fcd529009de9740d6ca876b98effffeb2d676df91e1169"
+    },
+    {
+      "path": "src/product_search/web/static/stand/app.js",
+      "sha256": "488e5c32ed3d94b46c3ad4a6d689a48068f6137abd49eacf29ec4fe6a6a7a766"
+    },
+    {
+      "path": "src/product_search/web/stand_api.py",
+      "sha256": "3fd1d06e13b26acc1aae71213d78f9984669bc3875ac2517c3e77dcfb5d299fe"
+    },
+    {
+      "path": "src/product_search/web/stand_schemas.py",
+      "sha256": "50de9540ab0291ef5e39a4573f3f682ac3b8d159db5e2ec0d3fa1e76e3ac4f4c"
+    },
+    {
+      "path": "specs/002-local-test-stand/contracts/openapi.json",
+      "sha256": "c939c315dccd794d2f285387e906cf6d41a48c754c6830e428e8ced4ee1f25dc"
+    },
+    {
+      "path": "specs/002-local-test-stand/contracts/http.md",
+      "sha256": "8259971c7973d771a9e377882a99b4c4e30393491576a8f4690d0a26cea89850"
+    },
+    {
+      "path": "specs/002-local-test-stand/contracts/lifecycle.md",
+      "sha256": "500b0be16b299e30c2f66a9fd781f7c1f0277fda5493eae6c9b3525052837e73"
+    },
+    {
+      "path": "src/product_search/search/stand_application.py",
+      "sha256": "e4f7b4612bc414f6d5cfdcf53be9247327f85f2950f06c333f1f63527d64734b"
+    }
+  ]
+}

@@ -72,7 +72,7 @@ ID или численные нормативы. Канонические фор
 
 ## Канонические источники
 
-- [Бизнес-проблема](../analysis/01-vision-and-scope.md) и [бизнес-правила](../analysis/05-business-rules.md).
-- [Пополнение: UC-007–010 и FR-020–071](../../specs/corpus-optimization/functional-requirements.md).
-- [Стенд: UC-012–015 и FR-090–117](../../specs/corpus-optimization/local-test-stand-requirements.md).
-- [Утверждение пакета стенда](../../specs/002-local-test-stand/approval.md): исторические DRAFT-метки внутри пакета не отменяют это утверждение.
+- [Бизнес-проблема](analysis/01-vision-and-scope.md) и [бизнес-правила](analysis/05-business-rules.md).
+- [Пополнение: UC-007–010 и FR-020–071](../specs/corpus-optimization/functional-requirements.md).
+- [Стенд: UC-012–015 и FR-090–117](../specs/corpus-optimization/local-test-stand-requirements.md).
+- [Утверждение пакета стенда](../specs/002-local-test-stand/approval.md): исторические DRAFT-метки внутри пакета не отменяют это утверждение.

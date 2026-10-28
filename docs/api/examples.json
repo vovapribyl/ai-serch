@@ -1,0 +1,72 @@
+[
+  {
+    "schema": "Status",
+    "value": {
+      "ready": true,
+      "can_start": true,
+      "block_reason": null,
+      "active_photo_check_id": null,
+      "ui_locked": false,
+      "corpus": {
+        "version": "demo-corpus",
+        "ready_count": 542
+      },
+      "models_ready": true,
+      "cleanup_status": "CONFIRMED"
+    }
+  },
+  {
+    "schema": "Accepted",
+    "value": {
+      "id": "demo-check-1",
+      "kind": "INITIAL",
+      "parent_photo_check_id": null,
+      "root_photo_check_id": "demo-check-1",
+      "state": "QUEUED",
+      "stage": "WAITING",
+      "created_at": "2026-10-27T09:00:00Z",
+      "status_url": "/api/photo_check/demo-check-1"
+    }
+  },
+  {
+    "schema": "Recalculate",
+    "value": {
+      "query": {
+        "enabled_region_ordinals": [
+          1,
+          2
+        ]
+      },
+      "candidate_overrides": [
+        {
+          "catalog_photo_id": "demo-photo-1",
+          "enabled_region_ordinals": []
+        }
+      ]
+    }
+  },
+  {
+    "schema": "Error",
+    "value": {
+      "error": {
+        "code": "BUSY",
+        "message": "Другая проверка ещё выполняется.",
+        "details": {}
+      }
+    }
+  },
+  {
+    "schema": "GroupPage",
+    "value": {
+      "groups": [],
+      "next_cursor": null
+    }
+  },
+  {
+    "schema": "Health",
+    "value": {
+      "status": "ok",
+      "database": "ok"
+    }
+  }
+]

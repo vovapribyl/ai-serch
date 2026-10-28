@@ -23,17 +23,17 @@ current-context встречаются устаревшие сведения о 
 
 | Область | Источник | Что подтверждает |
 |---|---|---|
-| Задача бизнеса | [ART-01](../analysis/01-vision-and-scope.md), §2–4 | Исходную проблему и отсутствие измеренного baseline |
-| Правила | [ART-05](../analysis/05-business-rules.md), §2–6 | CHECK и границы бизнес-результатов |
-| Пополнение | [ФТ](../../specs/corpus-optimization/functional-requirements.md), [spec](../../specs/001-corpus-replenishment/spec.md) | UC-007–010, FR-020–071 |
-| Архитектура пополнения | [HLD](../../specs/corpus-optimization/hld.md), [catalog](../../specs/001-corpus-replenishment/contracts/catalog.md) | Стадии, ownership и публикацию |
-| Стенд | [ФТ](../../specs/corpus-optimization/local-test-stand-requirements.md), [approval](../../specs/002-local-test-stand/approval.md) | UC-012–015, FR-090–117 и утверждение пакета |
-| Архитектура стенда | [HLD](../../specs/corpus-optimization/local-test-stand-hld.md), код stand composition в manifest | Роли компонентов и реализованное связывание |
-| HTTP | [Контракт](../../specs/002-local-test-stand/contracts/http.md), [копия OpenAPI](openapi.json), `stand_api.py` в manifest | Форму API и ограничения |
-| Данные | [Модель пополнения](../../specs/001-corpus-replenishment/data-model.md), [стенда](../../specs/002-local-test-stand/data-model.md), migration в manifest | Логические и физические связи |
+| Задача бизнеса | [ART-01](analysis/01-vision-and-scope.md), §2–4 | Исходную проблему и отсутствие измеренного baseline |
+| Правила | [ART-05](analysis/05-business-rules.md), §2–6 | CHECK и границы бизнес-результатов |
+| Пополнение | [ФТ](../specs/corpus-optimization/functional-requirements.md), [spec](../specs/001-corpus-replenishment/spec.md) | UC-007–010, FR-020–071 |
+| Архитектура пополнения | [HLD](../specs/corpus-optimization/hld.md), [catalog](../specs/001-corpus-replenishment/contracts/catalog.md) | Стадии, ownership и публикацию |
+| Стенд | [ФТ](../specs/corpus-optimization/local-test-stand-requirements.md), [approval](../specs/002-local-test-stand/approval.md) | UC-012–015, FR-090–117 и утверждение пакета |
+| Архитектура стенда | [HLD](../specs/corpus-optimization/local-test-stand-hld.md), код stand composition в manifest | Роли компонентов и реализованное связывание |
+| HTTP | [Контракт](../specs/002-local-test-stand/contracts/http.md), [копия OpenAPI](openapi.json), `stand_api.py` в manifest | Форму API и ограничения |
+| Данные | [Модель пополнения](../specs/001-corpus-replenishment/data-model.md), [стенда](../specs/002-local-test-stand/data-model.md), migration в manifest | Логические и физические связи |
 | Расчёт | `src/product_search/search/stand_ranking.py` в manifest | Формулы, комбинации и tie-break |
 | Проверки | `specs/002-local-test-stand/{implementation-progress,acceptance-evidence,quickstart}.md` в manifest | Сохранённые результаты и открытый пункт 057 |
-| Импорт и история исследования | [Gate 2](../gate-2.md), [исследование](../../PORTFOLIO_RESEARCH.md) | Предшествующие этапы; исследование не заменяет актуальные отчёты стенда |
+| Импорт и история исследования | [Gate 2](gate-2.md), [исследование](../DOCUMENTATION_RESEARCH.md) | Предшествующие этапы; исследование не заменяет актуальные отчёты стенда |
 
 ## Факты, сообщённые автором
 

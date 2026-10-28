@@ -92,8 +92,8 @@ erDiagram
 Scope `CORPUS` исключён из удаления через историю. Квитанция команды остаётся
 для защиты от повторного запуска по старому ключу.
 
-Источники: [модель пополнения](../../specs/001-corpus-replenishment/data-model.md),
-[каталог и публикация](../../specs/001-corpus-replenishment/contracts/catalog.md),
-[модель стенда](../../specs/002-local-test-stand/data-model.md),
-[логическая модель](../../specs/corpus-optimization/local-test-stand-data-model.md),
+Источники: [модель пополнения](../specs/001-corpus-replenishment/data-model.md),
+[каталог и публикация](../specs/001-corpus-replenishment/contracts/catalog.md),
+[модель стенда](../specs/002-local-test-stand/data-model.md),
+[логическая модель](../specs/corpus-optimization/local-test-stand-data-model.md),
 [срез реализации](sources.md).
