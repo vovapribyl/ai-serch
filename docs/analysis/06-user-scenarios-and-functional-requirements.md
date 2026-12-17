@@ -29,6 +29,7 @@ ART-06 служит индексом сценариев и требований.
 | Пополнение поискового корпуса | [Функциональные требования](../../specs/corpus-optimization/functional-requirements.md) | v1 / APPROVED_BY_OWNER, утверждено 2026-10-12 |
 | Отбор масок отдельных ногтей | [Сценарий и функциональные требования](../../specs/corpus-optimization/mask-filter-functional-requirements.md) | v0.1 / DRAFT, 2026-10-19; правила и часть исходов не согласованы |
 | Локальный тестовый Web-стенд | [Сценарий и требования](../../specs/corpus-optimization/local-test-stand-requirements.md) | v0.3 / DRAFT, SRC-095/096/097; UC-012–UC-015 / FR-090–FR-117; новое фото, пересчёт, история, удаление; review v0.3:0 Critical/0 Major/1 Minor исправлено; текст ожидает утверждения |
+| Lens · облачный поиск по фото | [Сценарии и требования 004](../../specs/004-smart-search/spec.md) | v0.2 / DRAFT / OWNER_REVIEW_PENDING, 2026-12-14 |
 
 Основание документа пополнения — [утверждённый TO-BE v2](../../specs/corpus-optimization/to-be.md).
 Требования пополнения имеют собственный статус APPROVED_BY_OWNER по сообщению
